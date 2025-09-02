@@ -5,7 +5,8 @@ import { Badge } from "./ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { useCurriculum } from "../lib/stores/useCurriculum";
 import { curriculumData } from "../data/curriculumData";
-import { Play, Download, CheckCircle, Circle, Users, Target, BookOpen } from "lucide-react";
+import { materialObjects } from "../data/materialObjects";
+import { Play, Download, CheckCircle, Circle, Users, Target, BookOpen, Archive } from "lucide-react";
 
 const ActivityPanel: React.FC = () => {
   const { currentGrade, selectedCivilization, completeActivity, isActivityCompleted } = useCurriculum();
@@ -126,6 +127,36 @@ const ActivityPanel: React.FC = () => {
                   </Badge>
                 ))}
               </div>
+            </div>
+          )}
+
+          {/* Related Material Objects */}
+          {selectedActivity.relatedObjects && selectedActivity.relatedObjects.length > 0 && (
+            <div className="p-4 bg-purple-50 rounded-lg border border-purple-200">
+              <h4 className="font-medium text-purple-900 mb-2 flex items-center space-x-2">
+                <Archive className="h-4 w-4" />
+                <span>Related Historical Objects</span>
+              </h4>
+              <div className="space-y-2">
+                {selectedActivity.relatedObjects.map((objectId: string) => {
+                  const obj = materialObjects.find(o => o.id === objectId);
+                  return obj ? (
+                    <div key={objectId} className="flex items-start space-x-3 p-2 bg-white rounded border">
+                      <div className="w-12 h-12 bg-gray-200 rounded flex items-center justify-center text-xs">
+                        {obj.imageUrl ? "📷" : "🏺"}
+                      </div>
+                      <div className="flex-1">
+                        <p className="font-medium text-sm text-purple-900">{obj.name}</p>
+                        <p className="text-xs text-purple-700">{obj.civilization} • {obj.period}</p>
+                        <p className="text-xs text-gray-600 mt-1">{obj.description.slice(0, 80)}...</p>
+                      </div>
+                    </div>
+                  ) : null;
+                })}
+              </div>
+              <p className="text-xs text-purple-600 mt-2">
+                💡 These historical objects show how {selectedActivity.title.toLowerCase()} was used in real cultures
+              </p>
             </div>
           )}
 

@@ -3,6 +3,7 @@
 export interface Activity {
   id: string;
   title: string;
+  relatedObjects?: string[]; // IDs of related material objects
   learningObjectives: string[];
   teacherInstructions: string[];
   studentInstructions: string[];
@@ -25,6 +26,7 @@ export const curriculumData: Record<string, GradeData> = {
       {
         id: "k1-basic-shapes-animals",
         title: "Finding Shapes in Animals",
+        relatedObjects: ["mesopotamian-wheel"], // Connect to circular shapes
         learningObjectives: [
           "Identify basic shapes (circle, triangle, square) in animals",
           "Decompose complex animal figures into basic shapes",
@@ -55,6 +57,7 @@ export const curriculumData: Record<string, GradeData> = {
       {
         id: "k1-mythological-symbols",
         title: "Power Shapes from Stories",
+        relatedObjects: ["egyptian-pyramid-blocks"], // Connect to rectangular shapes and power symbols
         learningObjectives: [
           "Identify basic shapes in mythological symbols",
           "Understand that shapes can represent power or life",
@@ -103,6 +106,7 @@ export const curriculumData: Record<string, GradeData> = {
       {
         id: "23-cultural-symbols",
         title: "Symbols from Ancient Times",
+        relatedObjects: ["greek-compass", "mesopotamian-wheel"],
         learningObjectives: [
           "Decompose and compose complex mythological symbols",
           "Understand cultural significance of shapes in different civilizations",
@@ -181,6 +185,7 @@ export const curriculumData: Record<string, GradeData> = {
       {
         id: "45-3d-construction",
         title: "Building Sacred Symbols in 3D",
+        relatedObjects: ["greek-compass", "egyptian-pyramid-blocks"],
         learningObjectives: [
           "Create mythological symbols in 2D and 3D using basic shapes",
           "Understand proportional relationships in sacred geometry",
@@ -210,6 +215,7 @@ export const curriculumData: Record<string, GradeData> = {
       {
         id: "45-mandala-intro",
         title: "Creating Simple Mandalas",
+        relatedObjects: ["indian-mandala-compass", "islamic-geometric-tile"],
         learningObjectives: [
           "Understand mandala structure and radial symmetry",
           "Create mandalas using compass and ruler",
@@ -259,6 +265,7 @@ export const curriculumData: Record<string, GradeData> = {
       {
         id: "68-advanced-mandala",
         title: "Complex Mandala Construction",
+        relatedObjects: ["indian-mandala-compass", "islamic-geometric-tile"],
         learningObjectives: [
           "Construct detailed mandalas with multiple layers",
           "Apply mathematical concepts of radial symmetry",
@@ -318,6 +325,7 @@ export const curriculumData: Record<string, GradeData> = {
       {
         id: "68-3d-mythology",
         title: "3D Mythological Artifacts",
+        relatedObjects: ["renaissance-perspective-grid", "egyptian-pyramid-blocks"],
         learningObjectives: [
           "Create accurate 3D models of mythological symbols",
           "Apply geometric principles to cultural artifact design",

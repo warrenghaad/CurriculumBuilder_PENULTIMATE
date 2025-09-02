@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Material Object Explorer - Geometric Thinking Through Physical Artifacts</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    
+    body {
+        font-family: 'Arial', sans-serif;
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        color: white;
+        overflow-x: hidden;
+        min-height: 100vh;
+    }
+    
+    .explorer-container {
+        position: relative;
+        width: 100%;
+        min-height: 100vh;
+        padding: 20px;
+    }
+    
+    .header {
+        text-align: center;
+        padding: 30px 20px;
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .main-title {
+        font-size: 2.5em;
+        color: #FFD700;
+        margin-bottom: 10px;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    }
+    
+    .subtitle {
+        font-size: 1.2em;
+        color: #87CEEB;
+        margin-bottom: 20px;
+    }
+    
+    .instructions {
+        font-size: 1em;
+        color: #E0E0E0;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 15px;
+        border-radius: 10px;
+        display: inline-block;
+    }
+    
+    .civilization-tabs {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+    }
+    
+    .civ-tab {
+        background: rgba(255, 255, 255, 0.1);
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        color: white;
+        padding: 12px 20px;
+        border-radius: 25px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .civ-tab:hover {
+        background: rgba(255, 215, 0, 0.2);
+        border-color: #FFD700;
+        transform: translateY(-2px);
+    }
+    
+    .civ-tab.active {
+        background: rgba(255, 215, 0, 0.3);
+        border-color: #FFD700;
+        box-shadow: 0 6px 20px rgba(255, 215, 0, 0.3);
+    }
+    
+    .objects-gallery {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 25px;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+    
+    .object-card {
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 20px;
+        overflow: hidden;
+        transition: all 0.4s ease;
+        cursor: pointer;
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        position: relative;
+    }
+    
+    .object-card:hover {
+        transform: translateY(-10px) scale(1.02);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        border-color: #87CEEB;
+    }
+    
+    .object-image {
+        height: 200px;
+        background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 4em;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .object-image::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.2);
+        z-index: 1;
+    }
+    
+    .object-emoji {
+        position: relative;
+        z-index: 2;
+        filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.5));
+    }
+    
+    .object-info {
+        padding: 20px;
+    }
+    
+    .object-title {
+        font-size: 1.4em;
+        color: #FFD700;
+        margin-bottom: 8px;
+        font-weight: bold;
+    }
+    
+    .object-period {
+        font-size: 0.9em;
+        color: #87CEEB;
+        margin-bottom: 12px;
+    }
+    
+    .object-description {
+        font-size: 0.95em;
+        color: #E0E0E0;
+        line-height: 1.5;
+        margin-bottom: 15px;
+    }
+    
+    .geometric-concepts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 15px;
+    }
+    
+    .concept-tag {
+        background: rgba(135, 206, 235, 0.2);
+        color: #87CEEB;
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 0.8em;
+        border: 1px solid rgba(135, 206, 235, 0.3);
+    }
+    
+    .explore-button {
+        background: linear-gradient(45deg, #32CD32, #228B22);
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 20px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+    
+    .explore-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(50, 205, 50, 0.4);
+    }
+    
+    .object-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(10px);
+        z-index: 1000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+    
+    .modal-content {
+        background: rgba(26, 26, 46, 0.95);
+        border-radius: 20px;
+        max-width: 900px;
+        width: 100%;
+        max-height: 90vh;
+        overflow-y: auto;
+        border: 2px solid rgba(255, 215, 0, 0.3);
+        position: relative;
+    }
+    
+    .modal-header {
+        padding: 30px;
+        border-bottom: 2px solid rgba(255, 215, 0, 0.3);
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+    
+    .modal-icon {
+        font-size: 3em;
+    }
+    
+    .modal-title {
+        font-size: 2.2em;
+        color: #FFD700;
+        margin-bottom: 5px;
+    }
+    
+    .modal-subtitle {
+        color: #87CEEB;
+        font-size: 1.2em;
+    }
+    
+    .close-button {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: rgba(255, 255, 255, 0.1);
+        border: none;
+        color: white;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 1.5em;
+        transition: all 0.3s ease;
+    }
+    
+    .close-button:hover {
+        background: rgba(255, 0, 0, 0.3);
+        transform: scale(1.1);
+    }
+    
+    .modal-body {
+        padding: 30px;
+    }
+    
+    .analysis-section {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        padding: 25px;
+        margin: 20px 0;
+        border-left: 4px solid #87CEEB;
+    }
+    
+    .section-title {
+        color: #87CEEB;
+        font-size: 1.4em;
+        margin-bottom: 15px;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .geometric-analysis {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin: 20px 0;
+    }
+    
+    .analysis-card {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .analysis-title {
+        color: #FFD700;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+    
+    .analysis-content {
+        color: #E0E0E0;
+        line-height: 1.5;
+        font-size: 0.95em;
+    }
+    
+    .interactive-section {
+        background: rgba(50, 205, 50, 0.1);
+        border: 2px solid rgba(50, 205, 50, 0.3);
+        border-radius: 15px;
+        padding: 25px;
+        margin: 25px 0;
+        text-align: center;
+    }
+    
+    .interactive-title {
+        color: #32CD32;
+        font-size: 1.4em;
+        margin-bottom: 15px;
+        font-weight: bold;
+    }
+    
+    .activity-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    
+    .activity-button {
+        background: linear-gradient(45deg, #32CD32, #228B22);
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 20px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .activity-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(50, 205, 50, 0.4);
+    }
+    
+    .filter-controls {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+    }
+    
+    .filter-button {
+        background: rgba(255, 255, 255, 0.1);
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        color: white;
+        padding: 8px 16px;
+        border-radius: 20px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 0.9em;
+    }
+    
+    .filter-button:hover,
+    .filter-button.active {
+        background: rgba(135, 206, 235, 0.3);
+        border-color: #87CEEB;
+    }
+    
+    .search-bar {
+        max-width: 400px;
+        margin: 0 auto 30px;
+        position: relative;
+    }
+    
+    .search-input {
+        width: 100%;
+        padding: 15px 20px;
+        border-radius: 25px;
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        font-size: 1em;
+        backdrop-filter: blur(10px);
+    }
+    
+    .search-input::placeholder {
+        color: rgba(255, 255, 255, 0.6);
+    }
+    
+    .search-input:focus {
+        outline: none;
+        border-color: #87CEEB;
+        box-shadow: 0 0 20px rgba(135, 206, 235, 0.3);
+    }
+</style>
+</head>
+<body>
+<div class="explorer-container">
+    <div class="header">
+        <div class="main-title">🏺 MATERIAL OBJECT EXPLORER</div>
+        <div class="subtitle">Discover Geometric Thinking Through Physical Artifacts</div>
+        <div class="instructions">
+            🔍 Explore real objects from history and discover the geometric innovations they represent!
+        </div>
+    </div>
+
+    <div class="search-bar">
+        <input type="text" class="search-input" placeholder="🔍 Search objects by name, concept, or civilization..." id="searchInput">
+    </div>
+
+    <div class="filter-controls">
+        <button class="filter-button active" data-filter="all">All Objects</button>
+        <button class="filter-button" data-filter="tools">Tools & Instruments</button>
+        <button class="filter-button" data-filter="architecture">Architecture</button>
+        <button class="filter-button" data-filter="art">Art & Decoration</button>
+        <button class="filter-button" data-filter="measurement">Measurement</button>
+        <button class="filter-button" data-filter="mechanical">Mechanical</button>
+    </div>
+
+    <div class="civilization-tabs">
+        <button class="civ-tab active" data-civ="all">
+            🌍 All Civilizations
+        </button>
+        <button class="civ-tab" data-civ="mesopotamia">
+            🏛️ Mesopotamia
+        </button>
+        <button class="civ-tab" data-civ="egypt">
+            🔺 Egypt
+        </button>
+        <button class="civ-tab" data-civ="greece">
+            🏛️ Greece
+        </button>
+        <button class="civ-tab" data-civ="india">
+            🕉️ India
+        </button>
+        <button class="civ-tab" data-civ="islamic">
+            ☪️ Islamic
+        </button>
+        <button class="civ-tab" data-civ="renaissance">
+            🎨 Renaissance
+        </button>
+    </div>
+
+    <div class="objects-gallery" id="objectsGallery">
+        <!-- Objects will be populated by JavaScript -->
+    </div>
+</div>
+
+<!-- Modal for detailed object exploration -->
+<div class="object-modal" id="objectModal">
+    <div class="modal-content">
+        <button class="close-button" onclick="closeModal()">&times;</button>
+        <div class="modal-header">
+            <div class="modal-icon" id="modalIcon">🏺</div>
+            <div>
+                <div class="modal-title" id="modalTitle">Object Title</div>
+                <div class="modal-subtitle" id="modalSubtitle">Civilization • Time Period</div>
+            </div>
+        </div>
+        <div class="modal-body" id="modalBody">
+            <!-- Content will be populated by JavaScript -->
+        </div>
+    </div>
+</div>
+
+<script>
+    const objects = [
+        {
+            id: 'wheel',
+            title: 'The Mesopotamian Wheel',
+            civilization: 'mesopotamia',
+            period: 'c. 3500 BCE',
+            emoji: '🛞',
+            category: 'mechanical',
+            description: 'The first systematic use of circular motion for transportation, representing humanity\'s first conscious manipulation of circular geometry.',
+            concepts: ['circular motion', 'rotation', 'mechanical advantage', 'symmetry'],
+            background: 'linear-gradient(45deg, #8B4513, #D2691E)',
+            analysis: {
+                geometric: 'Perfect circular form with radial symmetry. The wheel demonstrates understanding of center points, radius consistency, and rotational motion.',
+                mathematical: 'Represents early understanding of π (pi) relationships, circumference calculations, and angular motion.',
+                innovation: 'First application of geometric principles to create mechanical advantage and efficient motion transfer.',
+                impact: 'Revolutionized transportation, pottery-making, and mechanical systems. Foundation for all rotating machinery.'
+            },
+            activities: ['Build a Wheel', 'Calculate Circumference', 'Design Axle System']
+        },
+        {
+            id: 'pyramid',
+            title: 'Great Pyramid of Giza',
+            civilization: 'egypt',
+            period: 'c. 2580 BCE',
+            emoji: '🔺',
+            category: 'architecture',
+            description: 'Precise angular geometry achieving mathematical perfection in stone, representing the pinnacle of sacred geometry.',
+            concepts: ['triangular geometry', 'golden ratio', 'angular precision', 'sacred proportions'],
+            background: 'linear-gradient(45deg, #DAA520, #B8860B)',
+            analysis: {
+                geometric: 'Perfect triangular faces with precise 51.8° angles. Demonstrates mastery of 3D geometric construction.',
+                mathematical: 'Incorporates golden ratio, pi relationships, and astronomical alignments with mathematical precision.',
+                innovation: 'First monumental application of geometric principles to architecture on massive scale.',
+                impact: 'Established sacred geometry principles that influence architecture and design to this day.'
+            },
+            activities: ['Calculate Pyramid Angles', 'Explore Golden Ratio', 'Design Sacred Geometry']
+        },
+        {
+            id: 'compass',
+            title: 'Greek Geometric Compass',
+            civilization: 'greece',
+            period: 'c. 600 BCE',
+            emoji: '📐',
+            category: 'tools',
+            description: 'Precision instrument for creating perfect circles and geometric constructions, enabling mathematical proofs.',
+            concepts: ['circle construction', 'geometric proof', 'precision measurement', 'mathematical tools'],
+            background: 'linear-gradient(45deg, #4169E1, #1E90FF)',
+            analysis: {
+                geometric: 'Enables perfect circle construction with any radius. Foundation for all geometric constructions.',
+                mathematical: 'Essential tool for Euclidean geometry proofs and mathematical demonstrations.',
+                innovation: 'Transformed geometry from practical craft to theoretical science through precision.',
+                impact: 'Enabled development of mathematical proofs and systematic geometric knowledge.'
+            },
+            activities: ['Construct Perfect Circles', 'Create Geometric Proofs', 'Design with Compass']
+        },
+        {
+            id: 'mandala',
+            title: 'Indian Geometric Mandala',
+            civilization: 'india',
+            period: 'c. 500 BCE',
+            emoji: '🕸️',
+            category: 'art',
+            description: 'Circular geometric patterns used for meditation and consciousness exploration, integrating math with spirituality.',
+            concepts: ['radial symmetry', 'fractal patterns', 'sacred geometry', 'consciousness mapping'],
+            background: 'linear-gradient(45deg, #FF6347, #FF4500)',
+            analysis: {
+                geometric: 'Complex radial symmetry with multiple geometric layers. Demonstrates understanding of fractal-like patterns.',
+                mathematical: 'Incorporates precise angular divisions, proportional relationships, and infinite series concepts.',
+                innovation: 'First systematic integration of geometric precision with consciousness studies.',
+                impact: 'Influenced both Eastern meditation practices and Western understanding of geometric patterns.'
+            },
+            activities: ['Create Mandala Patterns', 'Explore Symmetry', 'Design Meditation Geometry']
+        },
+        {
+            id: 'astrolabe',
+            title: 'Islamic Astrolabe',
+            civilization: 'islamic',
+            period: 'c. 800 CE',
+            emoji: '🧭',
+            category: 'tools',
+            description: 'Sophisticated astronomical calculator combining circular geometry with mechanical precision for navigation and timekeeping.',
+            concepts: ['circular calculation', 'astronomical geometry', 'mechanical precision', 'spherical projection'],
+            background: 'linear-gradient(45deg, #32CD32, #228B22)',
+            analysis: {
+                geometric: 'Complex circular projections mapping 3D celestial sphere onto 2D plane with geometric precision.',
+                mathematical: 'Incorporates trigonometry, spherical geometry, and precise angular calculations.',
+                innovation: 'First portable computer combining multiple geometric and astronomical functions.',
+                impact: 'Enabled global navigation and astronomical observation. Precursor to modern computational devices.'
+            },
+            activities: ['Navigate with Stars', 'Calculate Time', 'Map Celestial Sphere']
+        },
+        {
+            id: 'perspective',
+            title: 'Renaissance Perspective Grid',
+            civilization: 'renaissance',
+            period: 'c. 1400 CE',
+            emoji: '🎨',
+            category: 'art',
+            description: 'Mathematical system for representing 3D space on 2D surfaces, revolutionizing visual representation.',
+            concepts: ['linear perspective', '3D projection', 'vanishing points', 'spatial geometry'],
+            background: 'linear-gradient(45deg, #9370DB, #8A2BE2)',
+            analysis: {
+                geometric: 'Systematic method for projecting 3D space onto 2D plane using geometric principles.',
+                mathematical: 'Incorporates projective geometry, proportional relationships, and spatial mathematics.',
+                innovation: 'First mathematical system for realistic visual representation of space.',
+                impact: 'Revolutionized art, architecture, and engineering drawing. Foundation for computer graphics.'
+            },
+            activities: ['Draw in Perspective', 'Create 3D Illusions', 'Design Architectural Views']
+        },
+        {
+            id: 'cuneiform',
+            title: 'Cuneiform Tablet',
+            civilization: 'mesopotamia',
+            period: 'c. 3200 BCE',
+            emoji: '📜',
+            category: 'tools',
+            description: 'Linear wedge marks creating the first systematic record-keeping system using geometric patterns.',
+            concepts: ['linear patterns', 'systematic notation', 'geometric symbols', 'information storage'],
+            background: 'linear-gradient(45deg, #8B4513, #A0522D)',
+            analysis: {
+                geometric: 'Systematic use of linear wedge shapes to create complex information patterns.',
+                mathematical: 'First systematic notation system enabling mathematical record-keeping and calculation.',
+                innovation: 'Transformed geometric marks into information storage and communication system.',
+                impact: 'Foundation for all written communication and mathematical notation systems.'
+            },
+            activities: ['Create Cuneiform', 'Design Symbol Systems', 'Encode Information']
+        },
+        {
+            id: 'chess',
+            title: 'Indian Chess Board',
+            civilization: 'india',
+            period: 'c. 600 CE',
+            emoji: '♟️',
+            category: 'tools',
+            description: 'Strategic thinking on geometric grids with complex rule systems, demonstrating spatial reasoning.',
+            concepts: ['grid geometry', 'strategic thinking', 'spatial reasoning', 'pattern recognition'],
+            background: 'linear-gradient(45deg, #FF6347, #DC143C)',
+            analysis: {
+                geometric: '8x8 grid system creating 64 squares with precise geometric relationships.',
+                mathematical: 'Demonstrates combinatorial thinking, spatial relationships, and strategic calculation.',
+                innovation: 'First systematic integration of geometric space with strategic thinking.',
+                impact: 'Influenced military strategy, computer science, and artificial intelligence development.'
+            },
+            activities: ['Play Strategic Games', 'Analyze Move Patterns', 'Design Game Strategies']
+        }
+    ];
+
+    let currentFilter = 'all';
+    let currentCiv = 'all';
+    let searchTerm = '';
+
+    function initializeExplorer() {
+        renderObjects();
+        setupEventListeners();
+    }
+
+    function setupEventListeners() {
+        // Civilization tabs
+        document.querySelectorAll('.civ-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.civ-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                currentCiv = this.dataset.civ;
+                renderObjects();
+            });
+        });
+
+        // Filter buttons
+        document.querySelectorAll('.filter-button').forEach(button => {
+            button.addEventListener('click', function() {
+                document.querySelectorAll('.filter-button').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentFilter = this.dataset.filter;
+                renderObjects();
+            });
+        });
+
+        // Search input
+        document.getElementById('searchInput').addEventListener('input', function() {
+            searchTerm = this.value.toLowerCase();
+            renderObjects();
+        });
+
+        // Modal close on outside click
+        document.getElementById('objectModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    }
+
+    function renderObjects() {
+        const gallery = document.getElementById('objectsGallery');
+        const filteredObjects = objects.filter(obj => {
+            const matchesCiv = currentCiv === 'all' || obj.civilization === currentCiv;
+            const matchesFilter = currentFilter === 'all' || obj.category === currentFilter;
+            const matchesSearch = searchTerm === '' || 
+                obj.title.toLowerCase().includes(searchTerm) ||
+                obj.description.toLowerCase().includes(searchTerm) ||
+                obj.concepts.some(concept => concept.toLowerCase().includes(searchTerm));
+            
+            return matchesCiv && matchesFilter && matchesSearch;
+        });
+
+        gallery.innerHTML = filteredObjects.map(obj => `
+            <div class="object-card" onclick="openModal('${obj.id}')">
+                <div class="object-image" style="background: ${obj.background}">
+                    <div class="object-emoji">${obj.emoji}</div>
+                </div>
+                <div class="object-info">
+                    <div class="object-title">${obj.title}</div>
+                    <div class="object-period">${obj.period}</div>
+                    <div class="object-description">${obj.description}</div>
+                    <div class="geometric-concepts">
+                        ${obj.concepts.map(concept => `<span class="concept-tag">${concept}</span>`).join('')}
+                    </div>
+                    <button class="explore-button">🔍 Explore Object</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function openModal(objectId) {
+        const obj = objects.find(o => o.id === objectId);
+        if (!obj) return;
+
+        document.getElementById('modalIcon').textContent = obj.emoji;
+        document.getElementById('modalTitle').textContent = obj.title;
+        document.getElementById('modalSubtitle').textContent = `${obj.civilization.charAt(0).toUpperCase() + obj.civilization.slice(1)} • ${obj.period}`;
+
+        document.getElementById('modalBody').innerHTML = `
+            <div class="analysis-section">
+                <div class="section-title">📋 Object Description</div>
+                <p style="color: #E0E0E0; line-height: 1.6; font-size: 1.1em;">${obj.description}</p>
+            </div>
+
+            <div class="analysis-section">
+                <div class="section-title">🔍 Geometric Analysis</div>
+                <div class="geometric-analysis">
+                    <div class="analysis-card">
+                        <div class="analysis-title">Geometric Properties</div>
+                        <div class="analysis-content">${obj.analysis.geometric}</div>
+                    </div>
+                    <div class="analysis-card">
+                        <div class="analysis-title">Mathematical Significance</div>
+                        <div class="analysis-content">${obj.analysis.mathematical}</div>
+                    </div>
+                    <div class="analysis-card">
+                        <div class="analysis-title">Innovation Impact</div>
+                        <div class="analysis-content">${obj.analysis.innovation}</div>
+                    </div>
+                    <div class="analysis-card">
+                        <div class="analysis-title">Historical Legacy</div>
+                        <div class="analysis-content">${obj.analysis.impact}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="analysis-section">
+                <div class="section-title">🏷️ Key Geometric Concepts</div>
+                <div class="geometric-concepts">
+                    ${obj.concepts.map(concept => `<span class="concept-tag">${concept}</span>`).join('')}
+                </div>
+            </div>
+
+            <div class="interactive-section">
+                <div class="interactive-title">🎮 Interactive Activities</div>
+                <div class="activity-buttons">
+                    ${obj.activities.map(activity => `
+                        <button class="activity-button" onclick="startActivity('${activity}', '${obj.id}')">
+                            ${activity}
+                        </button>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+
+        document.getElementById('objectModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+        document.getElementById('objectModal').style.display = 'none';
+    }
+
+    function startActivity(activity, objectId) {
+        alert(`🎮 Starting "${activity}" activity for ${objects.find(o => o.id === objectId).title}!\n\nThis would launch an interactive geometric exploration related to this historical object.`);
+    }
+
+    // Initialize when page loads
+    document.addEventListener('DOMContentLoaded', initializeExplorer);
+</script>
+</body>
+</html>

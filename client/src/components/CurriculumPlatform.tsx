@@ -8,11 +8,12 @@ import CulturalContext from "./CulturalContext";
 import ActivityPanel from "./ActivityPanel";
 import ProgressTracker from "./ProgressTracker";
 import TeacherResources from "./TeacherResources";
+import MaterialObjectExplorer from "./MaterialObjectExplorer";
 import { useCurriculum } from "../lib/stores/useCurriculum";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
-import { BookOpen, Users, Target, Settings } from "lucide-react";
+import { BookOpen, Users, Target, Settings, Archive } from "lucide-react";
 
 const CurriculumPlatform: React.FC = () => {
   const { 
@@ -55,10 +56,14 @@ const CurriculumPlatform: React.FC = () => {
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="learn" className="flex items-center space-x-2">
               <BookOpen className="h-4 w-4" />
               <span>Learn</span>
+            </TabsTrigger>
+            <TabsTrigger value="objects" className="flex items-center space-x-2">
+              <Archive className="h-4 w-4" />
+              <span>Objects</span>
             </TabsTrigger>
             <TabsTrigger value="explore" className="flex items-center space-x-2">
               <Target className="h-4 w-4" />
@@ -126,6 +131,11 @@ const CurriculumPlatform: React.FC = () => {
                 </Suspense>
               </CardContent>
             </Card>
+          </TabsContent>
+
+          {/* Objects Tab - Material Object Explorer */}
+          <TabsContent value="objects" className="space-y-6">
+            <MaterialObjectExplorer />
           </TabsContent>
 
           {/* Explore Tab - Interactive exploration */}
