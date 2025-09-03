@@ -27,216 +27,378 @@ export const users = pgTable('users', {
   preferences: jsonb('preferences').default({}), // UI preferences, accessibility settings
 });
 
-// ===== CULTURAL ERAS & HISTORICAL CONTEXT =====
+// ===== CULTURAL PERIODS & IMMERSIVE SETTINGS =====
 
-export const culturalEras = pgTable('cultural_eras', {
-  id: varchar('id', { length: 50 }).primaryKey(), // prehistory, egypt_indus, islamic_golden, modern
+export const culturalPeriods = pgTable('cultural_periods', {
+  id: varchar('id', { length: 50 }).primaryKey(), // mesopotamia, ancient_egypt, islamic_golden_age, renaissance
   name: varchar('name', { length: 100 }).notNull(),
   description: text('description').notNull(),
   timeRange: varchar('time_range', { length: 100 }).notNull(),
-  spatialComplexity: integer('spatial_complexity').notNull(), // SC0-SC5
-  color: varchar('color', { length: 20 }).notNull(), // hex color for UI
-  icon: varchar('icon', { length: 50 }).notNull(), // emoji or icon name
+  location: varchar('location', { length: 100 }).notNull(),
+  
+  // Aesthetic & Cultural Identity
+  colorPalette: jsonb('color_palette').notNull(), // primary, secondary, accent colors
+  visualStyle: varchar('visual_style', { length: 100 }).notNull(), // art style descriptor
+  culturalAesthetic: text('cultural_aesthetic').notNull(), // what defined their visual culture
+  
+  // Spatial Complexity Range for this period
+  spatialComplexityMin: integer('spatial_complexity_min').notNull(), // SC0-SC5
+  spatialComplexityMax: integer('spatial_complexity_max').notNull(),
+  
+  // Immersion Assets
+  backgroundMusic: varchar('background_music', { length: 500 }),
+  ambientSounds: jsonb('ambient_sounds').default([]), // array of sound file URLs
+  primaryImages: jsonb('primary_images').notNull(), // hero images for the period
+  
   sortOrder: integer('sort_order').notNull(),
   isActive: boolean('is_active').notNull().default(true),
 });
 
-export const culturalArtifacts = pgTable('cultural_artifacts', {
-  id: serial('id').primaryKey(),
-  eraId: varchar('era_id', { length: 50 }).notNull().references(() => culturalEras.id),
-  name: varchar('name', { length: 200 }).notNull(),
-  description: text('description').notNull(),
-  mathCore: text('math_core').notNull(), // Mathematical concept it represents
-  modernStem: text('modern_stem').notNull(), // Modern STEM application
-  imageUrl: varchar('image_url', { length: 500 }),
-  sourceReference: text('source_reference'),
-  gradeRelevance: jsonb('grade_relevance').notNull(), // ["K-1", "2-3"] etc
-  geometricProperties: jsonb('geometric_properties').notNull(), // detailed properties
-});
+// ===== MYTHS & NARRATIVE FRAMEWORK =====
 
-// ===== QUEST & BADGE SYSTEM =====
-
-export const quests = pgTable('quests', {
+export const myths = pgTable('myths', {
   id: varchar('id', { length: 100 }).primaryKey(),
+  periodId: varchar('period_id', { length: 50 }).notNull().references(() => culturalPeriods.id),
   title: varchar('title', { length: 200 }).notNull(),
-  description: text('description').notNull(),
-  domain: varchar('domain', { length: 50 }).notNull(), // symmetry, perspective, etc
-  geometryAnchor: varchar('geometry_anchor', { length: 100 }).notNull(),
-  culturalMotif: varchar('cultural_motif', { length: 100 }).notNull(),
-  gradeBand: varchar('grade_band', { length: 10 }).notNull(),
+  
+  // Myth Content
+  fullStory: text('full_story').notNull(), // complete myth text
+  summary: text('summary').notNull(), // shorter version for overview
+  moralLesson: text('moral_lesson').notNull(), // what the myth teaches
+  
+  // Mathematical Connection
+  mathematicalTheme: varchar('mathematical_theme', { length: 100 }).notNull(), // symmetry, proportion, etc
   spatialComplexity: integer('spatial_complexity').notNull(),
-  deliverable: text('deliverable').notNull(),
-  proofSeed: text('proof_seed').notNull(),
-  estimatedMinutes: integer('estimated_minutes').notNull(),
-  prerequisites: jsonb('prerequisites').default([]), // quest IDs that must be completed first
-  tasks: jsonb('tasks').notNull(), // array of task objects
-  inputs: jsonb('inputs').default({}), // initial parameters for the quest
-  badgesAwarded: jsonb('badges_awarded').default([]), // badge IDs awarded on completion
-  isActive: boolean('is_active').notNull().default(true),
-  createdAt: timestamp('created_at').notNull().defaultNow(),
+  geometricConcepts: jsonb('geometric_concepts').notNull(), // array of concepts it teaches
+  
+  // Narrative Archetype
+  archetype: varchar('archetype', { length: 50 }).notNull(), // invention, cunning, social_problem, heroism, etc
+  mainCharacters: jsonb('main_characters').notNull(), // character names and roles
+  keyThemes: jsonb('key_themes').notNull(), // recurring themes
+  
+  // Story Assets
+  illustrationUrls: jsonb('illustration_urls').default([]),
+  narrativeAudio: varchar('narrative_audio', { length: 500 }),
+  videoUrl: varchar('video_url', { length: 500 }),
+  
+  gradeAppropriate: jsonb('grade_appropriate').notNull(), // ["K-1", "2-3"] etc
+  estimatedReadingTime: integer('estimated_reading_time'), // minutes
 });
 
-export const badges = pgTable('badges', {
-  id: varchar('id', { length: 100 }).primaryKey(),
+// ===== MATERIAL CULTURE & ARTIFACTS =====
+
+export const materialCulture = pgTable('material_culture', {
+  id: serial('id').primaryKey(),
+  periodId: varchar('period_id', { length: 50 }).notNull().references(() => culturalPeriods.id),
+  
+  // Artifact Details
+  name: varchar('name', { length: 200 }).notNull(),
+  type: varchar('type', { length: 50 }).notNull(), // tool, building, artwork, textile, pottery, etc
+  description: text('description').notNull(),
+  significance: text('significance').notNull(), // why it matters culturally/mathematically
+  
+  // Visual Assets
+  primaryImageUrl: varchar('primary_image_url', { length: 500 }),
+  additionalImages: jsonb('additional_images').default([]),
+  threeDModelUrl: varchar('three_d_model_url', { length: 500 }),
+  virtualTourUrl: varchar('virtual_tour_url', { length: 500 }),
+  
+  // Mathematical Properties
+  geometricFeatures: jsonb('geometric_features').notNull(), // specific geometric elements
+  spatialComplexity: integer('spatial_complexity').notNull(),
+  mathematicalConcepts: jsonb('mathematical_concepts').notNull(),
+  
+  // Cultural Context
+  creationPurpose: text('creation_purpose').notNull(), // why it was made
+  socialSignificance: text('social_significance').notNull(), // role in society
+  craftingTechniques: jsonb('crafting_techniques').default([]),
+  
+  // Discovery & Provenance
+  discoveryLocation: varchar('discovery_location', { length: 200 }),
+  currentLocation: varchar('current_location', { length: 200 }),
+  dateCreated: varchar('date_created', { length: 100 }),
+  sourceReference: text('source_reference'),
+});
+
+// ===== RULERS, KINGS & HISTORICAL FIGURES =====
+
+export const historicalFigures = pgTable('historical_figures', {
+  id: serial('id').primaryKey(),
+  periodId: varchar('period_id', { length: 50 }).notNull().references(() => culturalPeriods.id),
+  
+  name: varchar('name', { length: 200 }).notNull(),
+  title: varchar('title', { length: 100 }).notNull(), // Pharaoh, King, Scholar, Architect, etc
+  lifespan: varchar('lifespan', { length: 100 }),
+  
+  // Their Story
+  biography: text('biography').notNull(),
+  achievements: jsonb('achievements').notNull(), // major accomplishments
+  mathematicalContributions: jsonb('mathematical_contributions').default([]),
+  
+  // Visual Representation
+  portraitUrl: varchar('portrait_url', { length: 500 }),
+  artifactsCreated: jsonb('artifacts_created').default([]), // references to material_culture
+  
+  // Narrative Role
+  mythsConnected: jsonb('myths_connected').default([]), // which myths mention them
+  personalityTraits: jsonb('personality_traits').default([]), // cunning, wise, inventive, etc
+  storiesOfWisdom: jsonb('stories_of_wisdom').default([]), // specific anecdotes
+});
+
+// ===== SPATIAL COMPLEXITY: THE UNIFIED BACKBONE =====
+
+export const spatialComplexityLevels = pgTable('spatial_complexity_levels', {
+  level: integer('level').primaryKey(), // SC0, SC1, SC2, SC3, SC4, SC5
   name: varchar('name', { length: 100 }).notNull(),
   description: text('description').notNull(),
-  domain: varchar('domain', { length: 50 }).notNull(),
-  tier: integer('tier').notNull(), // 1-4 progression
-  icon: varchar('icon', { length: 50 }).notNull(),
-  color: varchar('color', { length: 20 }).notNull(),
-  requirements: jsonb('requirements').notNull(), // what's needed to earn it
-  powers: jsonb('powers').default([]), // what abilities it unlocks
-  isMetaBadge: boolean('is_meta_badge').notNull().default(false),
+  
+  // Mathematical Dimension
+  mathematicalConcepts: jsonb('mathematical_concepts').notNull(), // core math ideas at this level
+  cognitiveSkills: jsonb('cognitive_skills').notNull(), // spatial reasoning abilities
+  proofReadiness: text('proof_readiness').notNull(), // how this prepares for formal reasoning
+  
+  // Artistic Dimension  
+  artisticTechniques: jsonb('artistic_techniques').notNull(), // drawing/visual skills at this level
+  visualElements: jsonb('visual_elements').notNull(), // what students can perceive/create
+  aestheticPrinciples: jsonb('aesthetic_principles').notNull(), // beauty, balance, proportion concepts
+  
+  // Cultural Expression
+  culturalManifestations: jsonb('cultural_manifestations').notNull(), // how this level appears in different cultures
+  
+  // Progression Pathways
+  prerequisiteLevels: jsonb('prerequisite_levels').default([]),
+  nextLevelUnlocks: jsonb('next_level_unlocks').default([]),
+  masteryIndicators: jsonb('mastery_indicators').notNull(), // how we know student has mastered this level
 });
 
-// ===== DRAWING SKILLS PROGRESSION =====
+// ===== LESSON COMPONENTS & UNIFIED EXPERIENCES =====
 
-export const drawingSkills = pgTable('drawing_skills', {
+export const lessonComponents = pgTable('lesson_components', {
+  id: serial('id').primaryKey(),
+  periodId: varchar('period_id', { length: 50 }).notNull().references(() => culturalPeriods.id),
+  
+  // Core Lesson Info - SPATIAL COMPLEXITY CENTERED
+  title: varchar('title', { length: 200 }).notNull(),
+  spatialComplexity: integer('spatial_complexity').notNull().references(() => spatialComplexityLevels.level),
+  
+  // Twin Learning Objectives (Math + Art unified through spatial complexity)
+  mathematicalObjective: text('mathematical_objective').notNull(),
+  artisticObjective: text('artistic_objective').notNull(),
+  unifiedLearningGoal: text('unified_learning_goal').notNull(), // how math and art connect through spatial thinking
+  
+  estimatedDuration: integer('estimated_duration').notNull(), // minutes
+  
+  // Narrative Elements
+  primaryMythId: varchar('primary_myth_id', { length: 100 }).references(() => myths.id),
+  secondaryMythIds: jsonb('secondary_myth_ids').default([]), // supporting stories
+  historicalFigureIds: jsonb('historical_figure_ids').default([]),
+  
+  // Material Culture
+  featuredArtifacts: jsonb('featured_artifacts').default([]), // material_culture IDs
+  immersionAssets: jsonb('immersion_assets').default({}), // images, videos, sounds
+  
+  // Unified Math+Art Focus through Spatial Complexity
+  spatialThinkingChallenges: jsonb('spatial_thinking_challenges').notNull(), // problems that require both math and art reasoning
+  artisticCreationTasks: jsonb('artistic_creation_tasks').notNull(), // art projects that embody the mathematical concepts
+  mathematicalAnalysisTasks: jsonb('mathematical_analysis_tasks').notNull(), // math problems rooted in the artistic creation
+  
+  // Progression and Mastery
+  spatialComplexityDemonstration: text('spatial_complexity_demonstration').notNull(), // how students show mastery of this SC level
+  crossDisciplinaryConnections: jsonb('cross_disciplinary_connections').notNull(), // explicit links between math and art
+  
+  // Experience Design
+  openingHook: text('opening_hook').notNull(), // how to start the lesson engagingly
+  culturalImmersion: jsonb('cultural_immersion').notNull(), // setting the scene
+  problemScenario: text('problem_scenario').notNull(), // the challenge to solve
+  reflectionPrompts: jsonb('reflection_prompts').default([]),
+  
+  gradeLevel: varchar('grade_level', { length: 10 }).notNull(),
+  isActive: boolean('is_active').notNull().default(true),
+});
+
+// ===== SPATIAL COMPLEXITY ACHIEVEMENTS =====
+
+export const spatialComplexityAchievements = pgTable('spatial_complexity_achievements', {
   id: varchar('id', { length: 100 }).primaryKey(),
   name: varchar('name', { length: 100 }).notNull(),
-  category: varchar('category', { length: 50 }).notNull(), // shapes_solids, perspective, proportion, etc
-  gradeProgression: jsonb('grade_progression').notNull(), // progression by grade
-  proofBridge: text('proof_bridge').notNull(), // how it connects to formal proofs
-  metacognitivePrompts: jsonb('metacognitive_prompts').default([]),
-  assessmentCriteria: jsonb('assessment_criteria').notNull(),
+  symbol: varchar('symbol', { length: 10 }).notNull(), // visual representation
+  description: text('description').notNull(),
+  
+  spatialComplexityLevel: integer('spatial_complexity_level').notNull().references(() => spatialComplexityLevels.level),
+  
+  // Dual Nature: Math AND Art
+  mathematicalComponent: text('mathematical_component').notNull(), // the math skill/concept
+  artisticComponent: text('artistic_component').notNull(), // the art skill/technique
+  unifiedMastery: text('unified_mastery').notNull(), // how they work together
+  
+  // Visual and Cultural Expression
+  culturalExamples: jsonb('cultural_examples').notNull(), // how this appears across cultures
+  visualRepresentation: varchar('visual_representation', { length: 500 }),
+  
+  // Unlock Criteria
+  masteryDemonstration: jsonb('mastery_demonstration').notNull(), // what students must show
+  peerValidationRequired: boolean('peer_validation_required').default(false),
+  
+  // Progression
+  prerequisiteAchievements: jsonb('prerequisite_achievements').default([]),
+  unlocksAchievements: jsonb('unlocks_achievements').default([]),
+  enablesActivities: jsonb('enables_activities').default([]), // what new lessons this opens
 });
 
-// ===== USER PROGRESS & ACHIEVEMENTS =====
+// ===== USER PROGRESS & JOURNEY =====
 
 export const userProgress = pgTable('user_progress', {
   id: serial('id').primaryKey(),
   userId: integer('user_id').notNull().references(() => users.id),
-  questId: varchar('quest_id', { length: 100 }).notNull().references(() => quests.id),
-  status: varchar('status', { length: 20 }).notNull(), // not_started, in_progress, completed, mastered
-  currentTask: integer('current_task').default(0),
-  startedAt: timestamp('started_at').defaultNow(),
+  
+  // Current Position in Journey
+  currentPeriodId: varchar('current_period_id', { length: 50 }).references(() => culturalPeriods.id),
+  currentSpatialComplexity: integer('current_spatial_complexity').default(0),
+  
+  // Period Progress
+  periodsCompleted: jsonb('periods_completed').default([]),
+  periodsUnlocked: jsonb('periods_unlocked').default(['mesopotamia']), // start with first period
+  
+  lastActivityAt: timestamp('last_activity_at').defaultNow(),
+});
+
+export const lessonProgress = pgTable('lesson_progress', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id').notNull().references(() => users.id),
+  lessonId: integer('lesson_id').notNull().references(() => lessonComponents.id),
+  
+  status: varchar('status', { length: 20 }).notNull().default('not_started'), // not_started, in_progress, completed, mastered
+  startedAt: timestamp('started_at'),
   completedAt: timestamp('completed_at'),
   timeSpent: integer('time_spent').default(0), // seconds
-  attempts: integer('attempts').default(0),
-  artifacts: jsonb('artifacts').default([]), // submitted work/creations
-  justifications: jsonb('justifications').default([]), // reasoning provided
-  assessmentData: jsonb('assessment_data').default({}), // detailed metrics
+  
+  // Student Work
+  artifacts: jsonb('artifacts').default([]), // what they created
+  reflections: jsonb('reflections').default([]), // their thoughts and insights
+  peerInteractions: jsonb('peer_interactions').default([]),
+  
+  // Assessment
+  skillDemonstration: jsonb('skill_demonstration').default({}),
+  geometricElementsEarned: jsonb('geometric_elements_earned').default([]),
+  masteryLevel: decimal('mastery_level', { precision: 3, scale: 2 }).default('0.0'),
 });
 
-export const userBadges = pgTable('user_badges', {
+export const userSpatialComplexityProgress = pgTable('user_spatial_complexity_progress', {
   id: serial('id').primaryKey(),
   userId: integer('user_id').notNull().references(() => users.id),
-  badgeId: varchar('badge_id', { length: 100 }).notNull().references(() => badges.id),
+  spatialComplexityLevel: integer('spatial_complexity_level').notNull().references(() => spatialComplexityLevels.level),
+  
+  // Current Status
+  status: varchar('status', { length: 20 }).notNull().default('locked'), // locked, unlocked, in_progress, mastered
+  masteryLevel: decimal('mastery_level', { precision: 3, scale: 2 }).default('0.0'),
+  
+  // Evidence from Both Domains
+  mathematicalDemonstrations: jsonb('mathematical_demonstrations').default([]),
+  artisticCreations: jsonb('artistic_creations').default([]),
+  unifiedProjects: jsonb('unified_projects').default([]), // work that shows both math and art mastery
+  
+  // Validation and Recognition
+  peerValidations: jsonb('peer_validations').default([]),
+  teacherValidations: jsonb('teacher_validations').default([]),
+  
+  // Achievement Tracking
+  achievementsEarned: jsonb('achievements_earned').default([]),
+  milestonesReached: jsonb('milestones_reached').default([]),
+  
+  lastActivityAt: timestamp('last_activity_at').defaultNow(),
+  masteredAt: timestamp('mastered_at'),
+});
+
+export const userAchievements = pgTable('user_achievements', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id').notNull().references(() => users.id),
+  achievementId: varchar('achievement_id', { length: 100 }).notNull().references(() => spatialComplexityAchievements.id),
+  
   earnedAt: timestamp('earned_at').notNull().defaultNow(),
-  questId: varchar('quest_id', { length: 100 }).references(() => quests.id), // which quest earned it
-  evidenceIds: jsonb('evidence_ids').default([]), // artifact IDs as evidence
+  lessonId: integer('lesson_id').references(() => lessonComponents.id),
+  
+  // Evidence Portfolio
+  mathematicalEvidence: jsonb('mathematical_evidence').default([]),
+  artisticEvidence: jsonb('artistic_evidence').default([]),
+  reflectionEvidence: jsonb('reflection_evidence').default([]),
+  
+  validationStatus: varchar('validation_status', { length: 20 }).default('pending'), // pending, validated, challenged
 });
 
-export const skillAssessments = pgTable('skill_assessments', {
+// ===== ANALYTICS & ADAPTATION =====
+
+export const culturalEngagement = pgTable('cultural_engagement', {
   id: serial('id').primaryKey(),
   userId: integer('user_id').notNull().references(() => users.id),
-  skillId: varchar('skill_id', { length: 100 }).notNull().references(() => drawingSkills.id),
-  grade: varchar('grade', { length: 10 }).notNull(),
-  proficiencyLevel: integer('proficiency_level').notNull(), // 1-5 scale
-  assessedAt: timestamp('assessed_at').notNull().defaultNow(),
-  assessorType: varchar('assessor_type', { length: 20 }).notNull(), // self, peer, teacher, system
-  evidence: jsonb('evidence').default({}), // artifacts, rubric scores, etc
-  notes: text('notes'),
-});
-
-// ===== ADAPTIVE ASSESSMENT & ANALYTICS =====
-
-export const performanceMetrics = pgTable('performance_metrics', {
-  id: serial('id').primaryKey(),
-  userId: integer('user_id').notNull().references(() => users.id),
-  questId: varchar('quest_id', { length: 100 }).references(() => quests.id),
-  metricType: varchar('metric_type', { length: 50 }).notNull(), // symmetry_latency_ms, vp_error_deg, etc
-  value: decimal('value', { precision: 10, scale: 4 }).notNull(),
-  context: jsonb('context').default({}), // additional context data
+  periodId: varchar('period_id', { length: 50 }).notNull().references(() => culturalPeriods.id),
+  
+  // Engagement Metrics
+  timeSpentImmersed: integer('time_spent_immersed').default(0), // seconds
+  artifactsExplored: jsonb('artifacts_explored').default([]),
+  mythsRead: jsonb('myths_read').default([]),
+  figuresStudied: jsonb('figures_studied').default([]),
+  
+  // Cultural Connection
+  favoriteAspects: jsonb('favorite_aspects').default([]),
+  culturalInsights: jsonb('cultural_insights').default([]),
+  crossCulturalConnections: jsonb('cross_cultural_connections').default([]),
+  
   recordedAt: timestamp('recorded_at').notNull().defaultNow(),
-});
-
-export const adaptiveInterventions = pgTable('adaptive_interventions', {
-  id: serial('id').primaryKey(),
-  userId: integer('user_id').notNull().references(() => users.id),
-  triggerMetric: varchar('trigger_metric', { length: 50 }).notNull(),
-  detectedIssue: text('detected_issue').notNull(),
-  intervention: text('intervention').notNull(),
-  deliveredAt: timestamp('delivered_at').notNull().defaultNow(),
-  effectiveness: integer('effectiveness'), // 1-5 rating if assessed
-});
-
-// ===== TEAM & COLLABORATION =====
-
-export const teams = pgTable('teams', {
-  id: serial('id').primaryKey(),
-  name: varchar('name', { length: 100 }).notNull(),
-  teacherId: integer('teacher_id').references(() => users.id),
-  classCode: varchar('class_code', { length: 20 }).unique(),
-  description: text('description'),
-  createdAt: timestamp('created_at').notNull().defaultNow(),
-  isActive: boolean('is_active').notNull().default(true),
-});
-
-export const teamMembers = pgTable('team_members', {
-  id: serial('id').primaryKey(),
-  teamId: integer('team_id').notNull().references(() => teams.id),
-  userId: integer('user_id').notNull().references(() => users.id),
-  role: varchar('role', { length: 20 }).notNull().default('member'), // member, leader, collaborator
-  joinedAt: timestamp('joined_at').notNull().defaultNow(),
-});
-
-export const collaborativeActivities = pgTable('collaborative_activities', {
-  id: serial('id').primaryKey(),
-  questId: varchar('quest_id', { length: 100 }).notNull().references(() => quests.id),
-  teamId: integer('team_id').notNull().references(() => teams.id),
-  status: varchar('status', { length: 20 }).notNull().default('active'), // active, completed, abandoned
-  sharedArtifacts: jsonb('shared_artifacts').default([]),
-  supportTokens: integer('support_tokens').default(0), // "Selfless Support" tokens
-  synergyMultiplier: decimal('synergy_multiplier', { precision: 3, scale: 2 }).default('1.0'),
-  startedAt: timestamp('started_at').notNull().defaultNow(),
-  completedAt: timestamp('completed_at'),
-});
-
-// ===== CONTENT VERSIONING & PUBLISHING =====
-
-export const contentVersions = pgTable('content_versions', {
-  id: serial('id').primaryKey(),
-  version: varchar('version', { length: 20 }).notNull(), // semantic versioning
-  description: text('description').notNull(),
-  changedTables: jsonb('changed_tables').default([]),
-  migrationScript: text('migration_script'),
-  publishedAt: timestamp('published_at').notNull().defaultNow(),
-  isActive: boolean('is_active').notNull().default(true),
 });
 
 // ===== RELATIONSHIPS =====
 
-export const usersRelations = relations(users, ({ many }) => ({
-  progress: many(userProgress),
-  badges: many(userBadges),
-  assessments: many(skillAssessments),
-  metrics: many(performanceMetrics),
-  interventions: many(adaptiveInterventions),
-  teamMemberships: many(teamMembers),
+export const usersRelations = relations(users, ({ many, one }) => ({
+  progress: one(userProgress),
+  lessonProgress: many(lessonProgress),
+  spatialComplexityProgress: many(userSpatialComplexityProgress),
+  achievements: many(userAchievements),
+  culturalEngagement: many(culturalEngagement),
 }));
 
-export const questsRelations = relations(quests, ({ many }) => ({
-  userProgress: many(userProgress),
-  collaborativeActivities: many(collaborativeActivities),
-  metrics: many(performanceMetrics),
+export const culturalPeriodsRelations = relations(culturalPeriods, ({ many }) => ({
+  myths: many(myths),
+  materialCulture: many(materialCulture),
+  historicalFigures: many(historicalFigures),
+  lessonComponents: many(lessonComponents),
 }));
 
-export const badgesRelations = relations(badges, ({ many }) => ({
-  userBadges: many(userBadges),
-}));
-
-export const culturalErasRelations = relations(culturalEras, ({ many }) => ({
-  artifacts: many(culturalArtifacts),
-}));
-
-export const teamsRelations = relations(teams, ({ many, one }) => ({
-  members: many(teamMembers),
-  collaborativeActivities: many(collaborativeActivities),
-  teacher: one(users, {
-    fields: [teams.teacherId],
-    references: [users.id],
+export const mythsRelations = relations(myths, ({ one, many }) => ({
+  period: one(culturalPeriods, {
+    fields: [myths.periodId],
+    references: [culturalPeriods.id],
   }),
+  lessonComponents: many(lessonComponents),
+}));
+
+export const spatialComplexityLevelsRelations = relations(spatialComplexityLevels, ({ many }) => ({
+  lessons: many(lessonComponents),
+  achievements: many(spatialComplexityAchievements),
+  userProgress: many(userSpatialComplexityProgress),
+}));
+
+export const lessonComponentsRelations = relations(lessonComponents, ({ one, many }) => ({
+  period: one(culturalPeriods, {
+    fields: [lessonComponents.periodId],
+    references: [culturalPeriods.id],
+  }),
+  spatialComplexityLevel: one(spatialComplexityLevels, {
+    fields: [lessonComponents.spatialComplexity],
+    references: [spatialComplexityLevels.level],
+  }),
+  primaryMyth: one(myths, {
+    fields: [lessonComponents.primaryMythId],
+    references: [myths.id],
+  }),
+  progress: many(lessonProgress),
+}));
+
+export const spatialComplexityAchievementsRelations = relations(spatialComplexityAchievements, ({ one, many }) => ({
+  spatialComplexityLevel: one(spatialComplexityLevels, {
+    fields: [spatialComplexityAchievements.spatialComplexityLevel],
+    references: [spatialComplexityLevels.level],
+  }),
+  userAchievements: many(userAchievements),
 }));
 
 // ===== ZOD SCHEMAS =====
@@ -248,12 +410,16 @@ export const insertUserSchema = createInsertSchema(users).pick({
   role: true,
 });
 
-export const insertQuestSchema = createInsertSchema(quests);
-export const insertBadgeSchema = createInsertSchema(badges);
-export const insertUserProgressSchema = createInsertSchema(userProgress);
+export const insertLessonComponentSchema = createInsertSchema(lessonComponents);
+export const insertMythSchema = createInsertSchema(myths);
+export const insertMaterialCultureSchema = createInsertSchema(materialCulture);
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
-export type Quest = typeof quests.$inferSelect;
-export type Badge = typeof badges.$inferSelect;
-export type UserProgress = typeof userProgress.$inferSelect;
+export type CulturalPeriod = typeof culturalPeriods.$inferSelect;
+export type Myth = typeof myths.$inferSelect;
+export type MaterialCulture = typeof materialCulture.$inferSelect;
+export type LessonComponent = typeof lessonComponents.$inferSelect;
+export type SpatialComplexityLevel = typeof spatialComplexityLevels.$inferSelect;
+export type SpatialComplexityAchievement = typeof spatialComplexityAchievements.$inferSelect;
+export type UserSpatialComplexityProgress = typeof userSpatialComplexityProgress.$inferSelect;
