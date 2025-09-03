@@ -325,6 +325,190 @@ export const userAchievements = pgTable('user_achievements', {
   validationStatus: varchar('validation_status', { length: 20 }).default('pending'), // pending, validated, challenged
 });
 
+// ===== RPG QUEST SYSTEM =====
+
+export const questTypes = pgTable('quest_types', {
+  id: varchar('id', { length: 50 }).primaryKey(),
+  name: varchar('name', { length: 100 }).notNull(),
+  description: text('description').notNull(),
+  icon: varchar('icon', { length: 10 }).notNull(),
+  color: varchar('color', { length: 20 }).notNull(),
+});
+
+export const userQuests = pgTable('user_quests', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id').notNull().references(() => users.id),
+  lessonId: integer('lesson_id').references(() => lessonComponents.id),
+  
+  // Quest Details
+  questType: varchar('quest_type', { length: 50 }).notNull().references(() => questTypes.id),
+  title: varchar('title', { length: 200 }).notNull(),
+  description: text('description').notNull(),
+  
+  // RPG Elements
+  xpReward: integer('xp_reward').notNull().default(100),
+  difficultyLevel: integer('difficulty_level').notNull().default(1),
+  estimatedTime: integer('estimated_time').notNull(), // minutes
+  
+  // Progress Tracking
+  status: varchar('status', { length: 20 }).notNull().default('available'), // available, in_progress, completed, mastered
+  startedAt: timestamp('started_at'),
+  completedAt: timestamp('completed_at'),
+  xpEarned: integer('xp_earned').default(0),
+  
+  // Pattern Recognition
+  patternFamily: varchar('pattern_family', { length: 50 }), // repetition, symmetry, sequence, transformation
+  insightMoments: jsonb('insight_moments').default([]),
+  
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+});
+
+export const userBadges = pgTable('user_badges', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id').notNull().references(() => users.id),
+  badgeId: varchar('badge_id', { length: 100 }).notNull(),
+  
+  // Badge Details
+  name: varchar('name', { length: 100 }).notNull(),
+  description: text('description').notNull(),
+  icon: varchar('icon', { length: 10 }).notNull(),
+  category: varchar('category', { length: 50 }).notNull(), // era, skill, insight, mastery
+  
+  // Achievement Context
+  earnedFrom: varchar('earned_from', { length: 100 }), // quest that triggered this badge
+  culturalPeriod: varchar('cultural_period', { length: 50 }).references(() => culturalPeriods.id),
+  spatialComplexityLevel: integer('spatial_complexity_level').references(() => spatialComplexityLevels.level),
+  
+  // Evidence
+  evidenceArtifacts: jsonb('evidence_artifacts').default([]),
+  insightDescription: text('insight_description'),
+  
+  earnedAt: timestamp('earned_at').notNull().defaultNow(),
+});
+
+export const userXpHistory = pgTable('user_xp_history', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id').notNull().references(() => users.id),
+  questId: integer('quest_id').references(() => userQuests.id),
+  
+  xpEarned: integer('xp_earned').notNull(),
+  source: varchar('source', { length: 100 }).notNull(), // quest_completion, insight_moment, peer_help, etc
+  description: text('description'),
+  
+  earnedAt: timestamp('earned_at').notNull().defaultNow(),
+});
+
+// ===== PATTERN CLUSTERING SYSTEM =====
+
+export const patternClusters = pgTable('pattern_clusters', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id').notNull().references(() => users.id),
+  
+  // Cluster Details
+  name: varchar('name', { length: 100 }).notNull(),
+  patternType: varchar('pattern_type', { length: 50 }).notNull(), // repetition, symmetry, sequence, transformation
+  description: text('description'),
+  
+  // Visual Properties
+  color: varchar('color', { length: 20 }).notNull(),
+  position: jsonb('position').notNull(), // x, y coordinates on clustering board
+  
+  // Analytics
+  questCount: integer('quest_count').default(0),
+  completionRate: decimal('completion_rate', { precision: 3, scale: 2 }).default('0.0'),
+  
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+});
+
+export const patternClusterQuests = pgTable('pattern_cluster_quests', {
+  id: serial('id').primaryKey(),
+  clusterId: integer('cluster_id').notNull().references(() => patternClusters.id),
+  questId: integer('quest_id').notNull().references(() => userQuests.id),
+  
+  // Clustering Analytics
+  confidenceLevel: decimal('confidence_level', { precision: 3, scale: 2 }).notNull(), // how sure student is about this grouping
+  addedAt: timestamp('added_at').notNull().defaultNow(),
+});
+
+export const patternInsights = pgTable('pattern_insights', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id').notNull().references(() => users.id),
+  
+  // Insight Details
+  title: varchar('title', { length: 200 }).notNull(),
+  description: text('description').notNull(),
+  insightType: varchar('insight_type', { length: 50 }).notNull(), // pattern_recognition, problem_application, creative_extension, cultural_connection, modern_relevance
+  
+  // Context
+  triggeredBy: integer('triggered_by').references(() => userQuests.id), // which quest sparked this insight
+  relatedPatterns: jsonb('related_patterns').default([]),
+  culturalConnections: jsonb('cultural_connections').default([]),
+  
+  // Student Expression
+  studentReflection: text('student_reflection'),
+  createdArtifacts: jsonb('created_artifacts').default([]),
+  
+  discoveredAt: timestamp('discovered_at').notNull().defaultNow(),
+});
+
+// ===== HISTORICAL TIMELINE SYSTEM =====
+
+export const historicalMilestones = pgTable('historical_milestones', {
+  id: serial('id').primaryKey(),
+  periodId: varchar('period_id', { length: 50 }).notNull().references(() => culturalPeriods.id),
+  
+  // Milestone Details
+  title: varchar('title', { length: 200 }).notNull(),
+  description: text('description').notNull(),
+  yearBCE: integer('year_bce'), // negative for CE, positive for BCE
+  significance: text('significance').notNull(),
+  
+  // Pattern Evolution
+  patternInnovation: varchar('pattern_innovation', { length: 100 }).notNull(), // what pattern breakthrough happened
+  prerequisitePatterns: jsonb('prerequisite_patterns').default([]),
+  enabledPatterns: jsonb('enabled_patterns').default([]),
+  
+  // Visual Timeline Properties
+  timelinePosition: integer('timeline_position').notNull(), // order on timeline
+  iconUrl: varchar('icon_url', { length: 500 }),
+  color: varchar('color', { length: 20 }).notNull(),
+  
+  isActive: boolean('is_active').notNull().default(true),
+});
+
+export const timelineQuests = pgTable('timeline_quests', {
+  id: serial('id').primaryKey(),
+  milestoneId: integer('milestone_id').notNull().references(() => historicalMilestones.id),
+  questId: integer('quest_id').notNull().references(() => userQuests.id),
+  
+  // Unlock System
+  unlockRequirements: jsonb('unlock_requirements').notNull(), // what must be completed first
+  isUnlocked: boolean('is_unlocked').notNull().default(false),
+  
+  // Timeline Position
+  displayOrder: integer('display_order').notNull(),
+});
+
+export const userTimelineProgress = pgTable('user_timeline_progress', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id').notNull().references(() => users.id),
+  
+  // Current Position
+  currentMilestone: integer('current_milestone').references(() => historicalMilestones.id),
+  currentEra: varchar('current_era', { length: 50 }).references(() => culturalPeriods.id),
+  
+  // Progress Tracking
+  milestonesCompleted: jsonb('milestones_completed').default([]),
+  patternContinuityMastery: jsonb('pattern_continuity_mastery').default({}), // which patterns student can trace across eras
+  
+  // Journey Analytics
+  totalQuestsCompleted: integer('total_quests_completed').default(0),
+  crossEraConnections: jsonb('cross_era_connections').default([]), // insights that bridge multiple periods
+  
+  lastTimelineActivity: timestamp('last_timeline_activity').defaultNow(),
+});
+
 // ===== ANALYTICS & ADAPTATION =====
 
 export const culturalEngagement = pgTable('cultural_engagement', {
@@ -354,6 +538,18 @@ export const usersRelations = relations(users, ({ many, one }) => ({
   spatialComplexityProgress: many(userSpatialComplexityProgress),
   achievements: many(userAchievements),
   culturalEngagement: many(culturalEngagement),
+  
+  // RPG Quest System
+  quests: many(userQuests),
+  badges: many(userBadges),
+  xpHistory: many(userXpHistory),
+  
+  // Pattern Clustering
+  patternClusters: many(patternClusters),
+  patternInsights: many(patternInsights),
+  
+  // Timeline Progress
+  timelineProgress: one(userTimelineProgress),
 }));
 
 export const culturalPeriodsRelations = relations(culturalPeriods, ({ many }) => ({
