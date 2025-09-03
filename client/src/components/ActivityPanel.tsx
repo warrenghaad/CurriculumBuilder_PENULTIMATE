@@ -189,25 +189,38 @@ const ActivityPanel: React.FC = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="text-center">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">
-          Activities for {currentGrade}
-        </h2>
-        <p className="text-gray-600">
-          {gradeActivities.focus}
-        </p>
+        <div className="bg-gradient-to-r from-rose-500 to-pink-500 text-white p-8 rounded-2xl shadow-xl">
+          <h2 className="text-4xl font-bold mb-4 flex items-center justify-center space-x-3">
+            <span className="text-5xl animate-pulse">🎯</span>
+            <span>Activities for Grade {currentGrade}</span>
+          </h2>
+          <p className="text-rose-100 text-lg max-w-3xl mx-auto">
+            {gradeActivities.focus}
+          </p>
+        </div>
       </div>
 
-      <Tabs defaultValue="activities" className="space-y-4">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="activities">Practice Activities</TabsTrigger>
-          <TabsTrigger value="resources">Additional Resources</TabsTrigger>
+      <Tabs defaultValue="activities" className="space-y-6">
+        <TabsList className="grid w-full grid-cols-2 bg-gradient-to-r from-rose-100 to-pink-100 p-1 rounded-xl shadow-md">
+          <TabsTrigger 
+            value="activities" 
+            className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-rose-500 data-[state=active]:to-pink-500 data-[state=active]:text-white transition-all duration-300 rounded-lg font-medium"
+          >
+            🎯 Practice Activities
+          </TabsTrigger>
+          <TabsTrigger 
+            value="resources" 
+            className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-emerald-500 data-[state=active]:to-teal-500 data-[state=active]:text-white transition-all duration-300 rounded-lg font-medium"
+          >
+            📚 Additional Resources
+          </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="activities" className="space-y-4">
+        <TabsContent value="activities" className="space-y-6">
           {gradeActivities.activities.map((activity: any, index: number) => (
-            <Card key={activity.id} className="hover:shadow-md transition-shadow">
+            <Card key={activity.id} className="hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 bg-gradient-to-br from-white to-gray-50 border-2 hover:border-rose-300">
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <CardTitle className="flex items-center space-x-2">
@@ -231,6 +244,7 @@ const ActivityPanel: React.FC = () => {
                       size="sm"
                       onClick={() => handleStartActivity(activity)}
                       disabled={isActivityCompleted(activity.id)}
+                      className="bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white transition-all duration-200 transform hover:scale-105"
                     >
                       <Play className="h-4 w-4 mr-1" />
                       {isActivityCompleted(activity.id) ? "Review" : "Start"}

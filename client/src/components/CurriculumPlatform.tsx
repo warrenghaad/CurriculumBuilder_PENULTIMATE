@@ -29,25 +29,32 @@ const CurriculumPlatform: React.FC = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <header className="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 shadow-xl">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <BookOpen className="h-8 w-8 text-indigo-600" />
-              <h1 className="text-2xl font-bold text-gray-900">
-                Geometric Evolution Curriculum
-              </h1>
+            <div className="flex items-center space-x-4">
+              <div className="text-4xl animate-pulse">🏛️</div>
+              <div>
+                <h1 className="text-3xl font-bold text-white">
+                  GeometricEvo
+                </h1>
+                <p className="text-indigo-100 text-sm">
+                  Discover geometry through ancient civilizations
+                </p>
+              </div>
             </div>
             <div className="flex items-center space-x-4">
               <Button
-                variant={showTeacherMode ? "default" : "outline"}
+                variant={showTeacherMode ? "secondary" : "outline"}
                 onClick={toggleTeacherMode}
-                className="flex items-center space-x-2"
+                className="flex items-center space-x-2 bg-white/20 border-white/30 text-white hover:bg-white/30 transition-all duration-200 backdrop-blur-sm"
               >
                 <Users className="h-4 w-4" />
                 <span>{showTeacherMode ? "Teacher Mode" : "Student Mode"}</span>
               </Button>
-              <GradeSelector />
+              <div className="transform transition-all duration-200 hover:scale-105">
+                <GradeSelector />
+              </div>
             </div>
           </div>
         </div>
@@ -55,27 +62,42 @@ const CurriculumPlatform: React.FC = () => {
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5">
-            <TabsTrigger value="learn" className="flex items-center space-x-2">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-8">
+          <TabsList className="grid w-full grid-cols-5 bg-gradient-to-r from-indigo-100 to-purple-100 p-2 rounded-xl shadow-lg backdrop-blur-sm">
+            <TabsTrigger 
+              value="learn" 
+              className="flex items-center space-x-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-indigo-500 data-[state=active]:to-purple-500 data-[state=active]:text-white transition-all duration-300 transform hover:scale-105 rounded-lg"
+            >
               <BookOpen className="h-4 w-4" />
-              <span>Learn</span>
+              <span className="font-medium">Learn</span>
             </TabsTrigger>
-            <TabsTrigger value="objects" className="flex items-center space-x-2">
+            <TabsTrigger 
+              value="objects" 
+              className="flex items-center space-x-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500 data-[state=active]:to-orange-500 data-[state=active]:text-white transition-all duration-300 transform hover:scale-105 rounded-lg"
+            >
               <Archive className="h-4 w-4" />
-              <span>Objects</span>
+              <span className="font-medium">Objects</span>
             </TabsTrigger>
-            <TabsTrigger value="explore" className="flex items-center space-x-2">
+            <TabsTrigger 
+              value="explore" 
+              className="flex items-center space-x-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-emerald-500 data-[state=active]:to-teal-500 data-[state=active]:text-white transition-all duration-300 transform hover:scale-105 rounded-lg"
+            >
               <Target className="h-4 w-4" />
-              <span>Explore</span>
+              <span className="font-medium">Explore</span>
             </TabsTrigger>
-            <TabsTrigger value="practice" className="flex items-center space-x-2">
+            <TabsTrigger 
+              value="practice" 
+              className="flex items-center space-x-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-rose-500 data-[state=active]:to-pink-500 data-[state=active]:text-white transition-all duration-300 transform hover:scale-105 rounded-lg"
+            >
               <Users className="h-4 w-4" />
-              <span>Practice</span>
+              <span className="font-medium">Practice</span>
             </TabsTrigger>
-            <TabsTrigger value="progress" className="flex items-center space-x-2">
+            <TabsTrigger 
+              value="progress" 
+              className="flex items-center space-x-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-violet-500 data-[state=active]:to-purple-500 data-[state=active]:text-white transition-all duration-300 transform hover:scale-105 rounded-lg"
+            >
               <Settings className="h-4 w-4" />
-              <span>Progress</span>
+              <span className="font-medium">Progress</span>
             </TabsTrigger>
           </TabsList>
 
@@ -83,32 +105,41 @@ const CurriculumPlatform: React.FC = () => {
           <TabsContent value="learn" className="space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Historical Timeline */}
-              <Card className="lg:col-span-2">
-                <CardHeader>
-                  <CardTitle>Historical Evolution of Geometry</CardTitle>
+              <Card className="lg:col-span-2 bg-gradient-to-br from-amber-50 to-orange-50 border-amber-200 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                <CardHeader className="bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-t-lg">
+                  <CardTitle className="flex items-center space-x-2">
+                    <span className="text-xl">⏳</span>
+                    <span>Historical Evolution of Geometry</span>
+                  </CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="p-6">
                   <HistoricalTimeline />
                 </CardContent>
               </Card>
 
               {/* Cultural Context */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Cultural Context</CardTitle>
+              <Card className="bg-gradient-to-br from-emerald-50 to-teal-50 border-emerald-200 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                <CardHeader className="bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-t-lg">
+                  <CardTitle className="flex items-center space-x-2">
+                    <span className="text-xl">🌍</span>
+                    <span>Cultural Context</span>
+                  </CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="p-6">
                   <CulturalContext />
                 </CardContent>
               </Card>
             </div>
 
             {/* 3D Viewer */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Interactive Geometric Shapes</CardTitle>
+            <Card className="bg-gradient-to-br from-indigo-50 to-purple-50 border-indigo-200 shadow-xl hover:shadow-2xl transition-all duration-300">
+              <CardHeader className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white rounded-t-lg">
+                <CardTitle className="flex items-center space-x-2">
+                  <span className="text-xl">🎮</span>
+                  <span>Interactive Geometric Shapes</span>
+                </CardTitle>
               </CardHeader>
-              <CardContent className="h-96">
+              <CardContent className="h-96 p-6">
                 <Suspense fallback={
                   <div className="flex items-center justify-center h-full">
                     <div className="text-center">

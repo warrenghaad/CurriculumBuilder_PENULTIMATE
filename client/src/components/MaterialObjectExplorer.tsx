@@ -153,13 +153,16 @@ const MaterialObjectExplorer: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="text-center">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">
-          🏺 Material Object Explorer
-        </h2>
-        <p className="text-gray-600">
-          Discover geometric thinking through real historical artifacts
-        </p>
+      <div className="text-center mb-8">
+        <div className="bg-gradient-to-r from-amber-500 to-orange-500 text-white p-8 rounded-2xl shadow-xl">
+          <h2 className="text-4xl font-bold mb-4 flex items-center justify-center space-x-3">
+            <span className="text-5xl animate-bounce">🏺</span>
+            <span>Material Object Explorer</span>
+          </h2>
+          <p className="text-amber-100 text-lg max-w-2xl mx-auto">
+            Journey through time and discover how ancient civilizations used geometric principles in their daily objects and sacred artifacts
+          </p>
+        </div>
       </div>
 
       {/* Search and Filters */}
@@ -201,7 +204,7 @@ const MaterialObjectExplorer: React.FC = () => {
       {/* Objects Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredObjects.map((object) => (
-          <Card key={object.id} className="hover:shadow-lg transition-all duration-300 cursor-pointer">
+          <Card key={object.id} className="hover:shadow-xl transition-all duration-300 cursor-pointer transform hover:-translate-y-2 hover:scale-105 bg-gradient-to-br from-white to-gray-50 border-2 hover:border-amber-300">
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
                 <div className="text-3xl">{object.emoji}</div>
@@ -256,7 +259,7 @@ const MaterialObjectExplorer: React.FC = () => {
 
               <Button 
                 onClick={() => openObjectModal(object)}
-                className="w-full"
+                className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white transform transition-all duration-200 hover:scale-105"
                 size="sm"
               >
                 <Eye className="h-4 w-4 mr-2" />
