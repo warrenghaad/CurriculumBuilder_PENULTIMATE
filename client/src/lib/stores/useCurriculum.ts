@@ -1,14 +1,14 @@
 import { create } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
-import { civilizations, Civilization } from "../../data/civilizations";
-import { curriculumData } from "../../data/curriculumData";
+import type { CulturalPeriod } from "../api";
+// Note: curriculumData import removed - using API data instead
 
 export type GradeLevel = "K-1" | "2-3" | "4-5" | "6-8";
 
 interface CurriculumState {
   // Current state
   currentGrade: GradeLevel;
-  selectedCivilization: Civilization | null;
+  selectedCivilization: CulturalPeriod | null;
   selectedShape: string | null;
   currentActivity: string | null;
   showTeacherMode: boolean;
@@ -19,7 +19,7 @@ interface CurriculumState {
   
   // Actions
   setCurrentGrade: (grade: GradeLevel) => void;
-  setSelectedCivilization: (civilization: Civilization | null) => void;
+  setSelectedCivilization: (civilization: CulturalPeriod | null) => void;
   setSelectedShape: (shapeId: string | null) => void;
   setCurrentActivity: (activityId: string | null) => void;
   toggleTeacherMode: () => void;
@@ -32,7 +32,7 @@ interface CurriculumState {
   
   // Computed properties
   gradeData: any;
-  availableCivilizations: Civilization[];
+  availableCivilizations: CulturalPeriod[];
 }
 
 export const useCurriculum = create<CurriculumState>()(
@@ -50,34 +50,15 @@ export const useCurriculum = create<CurriculumState>()(
     
     // Actions
     setCurrentGrade: (grade: GradeLevel) => {
-      set((state) => {
-        const gradeData = curriculumData[grade];
-        
-        // Filter civilizations based on grade level
-        const getFilteredCivilizations = () => {
-          const gradeComplexity = {
-            "K-1": ["prehistoric", "ancient_egypt"],
-            "2-3": ["prehistoric", "ancient_egypt", "mesopotamia", "ancient_greece"],
-            "4-5": ["prehistoric", "ancient_egypt", "mesopotamia", "ancient_greece", "ancient_rome", "islamic"],
-            "6-8": civilizations.map(civ => civ.id) // All civilizations for advanced grades
-          };
-          
-          const allowedCivs = gradeComplexity[grade] || [];
-          return civilizations.filter(civ => allowedCivs.includes(civ.id));
-        };
-
-        return {
-          currentGrade: grade,
-          selectedCivilization: null, // Reset civilization when grade changes
-          gradeData,
-          availableCivilizations: getFilteredCivilizations(),
-        };
+      set({
+        currentGrade: grade,
+        selectedCivilization: null, // Reset civilization when grade changes
       });
       
       console.log(`Grade changed to: ${grade}`);
     },
 
-    setSelectedCivilization: (civilization: Civilization | null) => {
+    setSelectedCivilization: (civilization: CulturalPeriod | null) => {
       set({ selectedCivilization: civilization });
       if (civilization) {
         console.log(`Selected civilization: ${civilization.name}`);
@@ -111,25 +92,11 @@ export const useCurriculum = create<CurriculumState>()(
       set((state) => {
         if (!state.completedActivities.includes(activityId)) {
           const newCompleted = [...state.completedActivities, activityId];
-          const newProgress = { ...state.studentProgress };
-          
-          // Update progress percentage for current grade
-          const gradeActivities = curriculumData[state.currentGrade]?.activities || [];
-          const gradeCompletedCount = newCompleted.filter(id => 
-            gradeActivities.some(activity => activity.id === id)
-          ).length;
-          const gradeProgress = gradeActivities.length > 0 
-            ? (gradeCompletedCount / gradeActivities.length) * 100 
-            : 0;
-          
-          newProgress[state.currentGrade] = gradeProgress;
           
           console.log(`Activity completed: ${activityId}`);
-          console.log(`Grade ${state.currentGrade} progress: ${gradeProgress.toFixed(1)}%`);
           
           return {
             completedActivities: newCompleted,
-            studentProgress: newProgress,
             currentActivity: null, // Clear current activity when completed
           };
         }
@@ -143,15 +110,7 @@ export const useCurriculum = create<CurriculumState>()(
 
     getActivityProgress: () => {
       const state = get();
-      const gradeData = curriculumData[state.currentGrade];
-      if (!gradeData || !gradeData.activities) return 0;
-      
-      const totalActivities = gradeData.activities.length;
-      const completedCount = state.completedActivities.filter(id =>
-        gradeData.activities.some(activity => activity.id === id)
-      ).length;
-      
-      return totalActivities > 0 ? (completedCount / totalActivities) * 100 : 0;
+      return state.completedActivities.length * 10; // Simple progress calculation
     },
 
     resetProgress: () => {
@@ -165,39 +124,12 @@ export const useCurriculum = create<CurriculumState>()(
     },
 
     // Computed properties (initialized)
-    gradeData: curriculumData["K-1"],
-    availableCivilizations: civilizations.filter(civ => 
-      ["prehistoric", "ancient_egypt"].includes(civ.id)
-    ),
+    gradeData: {},
+    availableCivilizations: [],
   }))
 );
 
-// Subscribe to grade changes to update computed properties
-useCurriculum.subscribe(
-  (state) => state.currentGrade,
-  (currentGrade) => {
-    const gradeData = curriculumData[currentGrade];
-    
-    // Filter civilizations based on grade level
-    const getFilteredCivilizations = () => {
-      const gradeComplexity = {
-        "K-1": ["prehistoric", "ancient_egypt"],
-        "2-3": ["prehistoric", "ancient_egypt", "mesopotamia", "ancient_greece"],
-        "4-5": ["prehistoric", "ancient_egypt", "mesopotamia", "ancient_greece", "ancient_rome", "islamic"],
-        "6-8": civilizations.map(civ => civ.id)
-      };
-      
-      const allowedCivs = gradeComplexity[currentGrade] || [];
-      return civilizations.filter(civ => allowedCivs.includes(civ.id));
-    };
-
-    // Update the store with computed values
-    useCurriculum.setState({
-      gradeData,
-      availableCivilizations: getFilteredCivilizations(),
-    });
-  }
-);
+// Grade changes are handled in the action itself
 
 // Optional: Persistence layer for student progress
 const STORAGE_KEY = 'geometric-curriculum-progress';

@@ -8,7 +8,7 @@ import CulturalContext from "./CulturalContext";
 import ActivityPanel from "./ActivityPanel";
 import ProgressTracker from "./ProgressTracker";
 import TeacherResources from "./TeacherResources";
-import MaterialObjectExplorer from "./MaterialObjectExplorer";
+import SimpleMaterialExplorer from "./SimpleMaterialExplorer";
 import { useCurriculum } from "../lib/stores/useCurriculum";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
@@ -166,7 +166,7 @@ const CurriculumPlatform: React.FC = () => {
 
           {/* Objects Tab - Material Object Explorer */}
           <TabsContent value="objects" className="space-y-6">
-            <MaterialObjectExplorer />
+            <SimpleMaterialExplorer />
           </TabsContent>
 
           {/* Explore Tab - Interactive exploration */}

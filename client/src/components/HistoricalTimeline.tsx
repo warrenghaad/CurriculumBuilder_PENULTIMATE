@@ -2,33 +2,50 @@ import React, { useState } from "react";
 import { Button } from "./ui/button";
 import { Card, CardContent } from "./ui/card";
 import { Badge } from "./ui/badge";
-import { ChevronLeft, ChevronRight, Calendar, MapPin } from "lucide-react";
+import { ChevronLeft, ChevronRight, Calendar, MapPin, Loader2 } from "lucide-react";
 import { useCurriculum } from "../lib/stores/useCurriculum";
-import { civilizations } from "../data/civilizations";
+import { useCulturalPeriods } from "../lib/hooks/useApi";
 
 const HistoricalTimeline: React.FC = () => {
   const { selectedCivilization, setSelectedCivilization, currentGrade } = useCurriculum();
   const [currentIndex, setCurrentIndex] = useState(0);
+  
+  // Fetch cultural periods from API
+  const { data: culturalPeriods = [], isLoading, error } = useCulturalPeriods();
 
   // Filter civilizations based on grade level complexity
   const getFilteredCivilizations = () => {
     const gradeComplexity = {
-      "K-1": ["prehistoric", "ancient_egypt"],
-      "2-3": ["prehistoric", "ancient_egypt", "mesopotamia", "ancient_greece"],
-      "4-5": ["prehistoric", "ancient_egypt", "mesopotamia", "ancient_greece", "ancient_rome", "islamic"],
-      "6-8": civilizations // All civilizations for advanced grades
+      "K-1": ["prehistory", "ancient_egypt"],
+      "2-3": ["prehistory", "ancient_egypt", "mesopotamia", "ancient_greece"],
+      "4-5": ["prehistory", "ancient_egypt", "mesopotamia", "ancient_greece", "ancient_rome", "islamic_golden_age"],
+      "6-8": culturalPeriods.map(p => p.id) // All periods for advanced grades
     };
     
-    const allowedCivs = gradeComplexity[currentGrade as keyof typeof gradeComplexity] || civilizations;
+    const allowedPeriods = gradeComplexity[currentGrade as keyof typeof gradeComplexity] || culturalPeriods.map(p => p.id);
     
-    if (Array.isArray(allowedCivs)) {
-      return civilizations.filter(civ => allowedCivs.includes(civ.id));
-    }
-    return allowedCivs;
+    return culturalPeriods.filter(period => allowedPeriods.includes(period.id));
   };
 
   const filteredCivilizations = getFilteredCivilizations();
   const currentCiv = filteredCivilizations[currentIndex];
+  
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-8">
+        <Loader2 className="h-8 w-8 animate-spin text-indigo-600" />
+        <span className="ml-2 text-gray-600">Loading historical timeline...</span>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="text-center py-8 text-red-600">
+        <p>Error loading timeline data. Please try again.</p>
+      </div>
+    );
+  }
 
   const nextCivilization = () => {
     setCurrentIndex((prev) => (prev + 1) % filteredCivilizations.length);
@@ -60,7 +77,7 @@ const HistoricalTimeline: React.FC = () => {
           <h3 className="font-semibold text-lg">{currentCiv?.name}</h3>
           <div className="flex items-center justify-center space-x-2 text-sm text-gray-600">
             <Calendar className="h-4 w-4" />
-            <span>{currentCiv?.period}</span>
+            <span>{currentCiv?.timeRange}</span>
             <MapPin className="h-4 w-4" />
             <span>{currentCiv?.location}</span>
           </div>
@@ -84,9 +101,9 @@ const HistoricalTimeline: React.FC = () => {
             <div className="flex items-start justify-between mb-3">
               <Badge 
                 variant="secondary" 
-                className={`${currentCiv.color} text-white`}
+                style={{ backgroundColor: currentCiv.colorPalette.primary, color: 'white' }}
               >
-                {currentCiv.period}
+                {currentCiv.timeRange}
               </Badge>
               <Button
                 variant={selectedCivilization?.id === currentCiv.id ? "default" : "outline"}
@@ -101,26 +118,27 @@ const HistoricalTimeline: React.FC = () => {
             <p className="text-sm text-gray-600 mb-3">{currentCiv.description}</p>
             
             <div className="space-y-2">
-              <h5 className="font-medium text-sm">Key Geometric Contributions:</h5>
-              <ul className="list-disc list-inside text-sm text-gray-600 space-y-1">
-                {currentCiv.geometricContributions.map((contribution, index) => (
-                  <li key={index}>{contribution}</li>
-                ))}
-              </ul>
+              <h5 className="font-medium text-sm">Visual Style:</h5>
+              <p className="text-sm text-gray-600">{currentCiv.visualStyle}</p>
             </div>
 
-            {currentCiv.examples && (
-              <div className="mt-3 space-y-1">
-                <h5 className="font-medium text-sm">Famous Examples:</h5>
-                <div className="flex flex-wrap gap-1">
-                  {currentCiv.examples.map((example, index) => (
-                    <Badge key={index} variant="outline" className="text-xs">
-                      {example}
-                    </Badge>
-                  ))}
-                </div>
+            <div className="mt-3 space-y-2">
+              <h5 className="font-medium text-sm">Cultural Aesthetic:</h5>
+              <p className="text-sm text-gray-600">{currentCiv.culturalAesthetic}</p>
+            </div>
+
+            <div className="mt-3">
+              <h5 className="font-medium text-sm">Spatial Complexity Range:</h5>
+              <div className="flex items-center space-x-2 mt-1">
+                <Badge variant="outline" className="text-xs">
+                  SC {currentCiv.spatialComplexityMin}
+                </Badge>
+                <span className="text-xs text-gray-400">→</span>
+                <Badge variant="outline" className="text-xs">
+                  SC {currentCiv.spatialComplexityMax}
+                </Badge>
               </div>
-            )}
+            </div>
           </CardContent>
         </Card>
       )}

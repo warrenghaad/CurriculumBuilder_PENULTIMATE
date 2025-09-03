@@ -8,14 +8,8 @@ import { Input } from "./ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "./ui/dialog";
 import { useCurriculum } from "../lib/stores/useCurriculum";
-import { 
-  materialObjects, 
-  getObjectsByCivilization, 
-  getObjectsByCategory, 
-  getObjectsByGradeLevel,
-  searchObjects,
-  MaterialObject 
-} from "../data/materialObjects";
+import { useMaterialCulture } from "../lib/hooks/useApi";
+import { type MaterialCulture } from "../lib/api";
 import { 
   Search, 
   Filter, 
@@ -27,7 +21,8 @@ import {
   Layers,
   Rotate3d,
   Zap,
-  Maximize
+  Maximize,
+  Loader2
 } from "lucide-react";
 
 // Simple 3D shape renderer for visualizing geometric concepts
@@ -98,34 +93,40 @@ const MaterialObjectExplorer: React.FC = () => {
   const { currentGrade, selectedCivilization } = useCurriculum();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [selectedObject, setSelectedObject] = useState<MaterialObject | null>(null);
+  const [selectedObject, setSelectedObject] = useState<MaterialCulture | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // Fetch material culture data from API
+  const { 
+    data: materialCultureData = [], 
+    isLoading, 
+    error 
+  } = useMaterialCulture({
+    periodId: selectedCivilization?.id
+  });
 
   // Filter objects based on current selections
   const filteredObjects = useMemo(() => {
-    let objects = materialObjects;
+    let objects = materialCultureData;
 
-    // Filter by grade level
-    objects = getObjectsByGradeLevel(currentGrade);
-
-    // Filter by civilization if one is selected
-    if (selectedCivilization) {
-      objects = objects.filter(obj => obj.civilization === selectedCivilization.id);
-    }
-
-    // Filter by category
+    // Filter by category/type
     if (selectedCategory !== "all") {
-      objects = objects.filter(obj => obj.category === selectedCategory);
+      objects = objects.filter(obj => obj.type === selectedCategory);
     }
 
     // Filter by search query
     if (searchQuery.trim()) {
-      const searchResults = searchObjects(searchQuery);
-      objects = objects.filter(obj => searchResults.includes(obj));
+      const query = searchQuery.toLowerCase();
+      objects = objects.filter(obj => 
+        obj.name.toLowerCase().includes(query) ||
+        obj.description.toLowerCase().includes(query) ||
+        obj.type.toLowerCase().includes(query) ||
+        obj.mathematicalConcepts.some(concept => concept.toLowerCase().includes(query))
+      );
     }
 
     return objects;
-  }, [currentGrade, selectedCivilization, selectedCategory, searchQuery]);
+  }, [materialCultureData, selectedCategory, searchQuery]);
 
   const categories = [
     { id: "all", label: "All Objects", icon: "🔍" },
