@@ -21,8 +21,29 @@ export interface IStorage {
   getLessons(filters: { gradeLevel?: string; periodId?: string; spatialComplexity?: number }): Promise<any[]>;
   getLessonById(id: number): Promise<any | undefined>;
   
-  // Myths
-  getMyths(filters: { periodId?: string; spatialComplexity?: number }): Promise<any[]>;
+  // Enhanced Myths System
+  getMyths(filters: { 
+    periodId?: string; 
+    spatialComplexity?: number;
+    archetype?: string;
+    mathematicalTheme?: string;
+    gradeLevel?: string;
+  }): Promise<any[]>;
+  getMythById(id: string): Promise<any | undefined>;
+  
+  // Motifs
+  getMotifs(): Promise<any[]>;
+  getMotifById(id: string): Promise<any | undefined>;
+  getMythMotifs(mythId: string): Promise<any[]>;
+  
+  // Narrative Arcs
+  getNarrativeArcs(): Promise<any[]>;
+  getNarrativeArcById(id: string): Promise<any | undefined>;
+  getArcMythNodes(arcId: string): Promise<any[]>;
+  
+  // Myth Connections
+  getMythConnections(mythId: string): Promise<any[]>;
+  getMythMaterialCulture(mythId: string): Promise<any[]>;
   
   // Spatial complexity
   getSpatialComplexityLevels(): Promise<any[]>;
@@ -37,6 +58,12 @@ export class MemStorage implements IStorage {
   private materialCulture: Map<number, any>;
   private lessons: Map<number, any>;
   private myths: Map<string, any>;
+  private motifs: Map<string, any>;
+  private narrativeArcs: Map<string, any>;
+  private mythMotifs: Map<string, any[]>; // mythId -> motif relationships
+  private arcMythNodes: Map<string, any[]>; // arcId -> ordered myth nodes
+  private mythConnections: Map<string, any[]>; // mythId -> related myths
+  private mythMaterialCulture: Map<string, any[]>; // mythId -> related artifacts
   private spatialComplexity: Map<number, any>;
   private achievements: Map<string, any>;
   currentId: number;
@@ -47,6 +74,12 @@ export class MemStorage implements IStorage {
     this.materialCulture = new Map();
     this.lessons = new Map();
     this.myths = new Map();
+    this.motifs = new Map();
+    this.narrativeArcs = new Map();
+    this.mythMotifs = new Map();
+    this.arcMythNodes = new Map();
+    this.mythConnections = new Map();
+    this.mythMaterialCulture = new Map();
     this.spatialComplexity = new Map();
     this.achievements = new Map();
     this.currentId = 1;
@@ -401,8 +434,11 @@ export class MemStorage implements IStorage {
   async createUser(insertUser: InsertUser): Promise<User> {
     const id = this.currentId++;
     const user: User = { 
-      ...insertUser, 
       id,
+      username: insertUser.username,
+      email: insertUser.email || null,
+      grade: insertUser.grade,
+      role: insertUser.role || 'student',
       createdAt: new Date(),
       updatedAt: new Date(),
       lastActive: new Date(),
@@ -463,8 +499,14 @@ export class MemStorage implements IStorage {
     return this.lessons.get(id);
   }
 
-  // Myths
-  async getMyths(filters: { periodId?: string; spatialComplexity?: number }): Promise<any[]> {
+  // Enhanced Myths System
+  async getMyths(filters: { 
+    periodId?: string; 
+    spatialComplexity?: number;
+    archetype?: string;
+    mathematicalTheme?: string;
+    gradeLevel?: string;
+  }): Promise<any[]> {
     let results = Array.from(this.myths.values());
     
     if (filters.periodId) {
@@ -473,8 +515,59 @@ export class MemStorage implements IStorage {
     if (filters.spatialComplexity !== undefined) {
       results = results.filter(myth => myth.spatialComplexity === filters.spatialComplexity);
     }
+    if (filters.archetype) {
+      results = results.filter(myth => myth.archetype === filters.archetype);
+    }
+    if (filters.mathematicalTheme) {
+      results = results.filter(myth => myth.mathematicalTheme === filters.mathematicalTheme);
+    }
+    if (filters.gradeLevel) {
+      results = results.filter(myth => 
+        myth.gradeAppropriate && myth.gradeAppropriate.includes(filters.gradeLevel)
+      );
+    }
     
     return results;
+  }
+
+  async getMythById(id: string): Promise<any | undefined> {
+    return this.myths.get(id);
+  }
+
+  // Motifs
+  async getMotifs(): Promise<any[]> {
+    return Array.from(this.motifs.values());
+  }
+
+  async getMotifById(id: string): Promise<any | undefined> {
+    return this.motifs.get(id);
+  }
+
+  async getMythMotifs(mythId: string): Promise<any[]> {
+    return this.mythMotifs.get(mythId) || [];
+  }
+
+  // Narrative Arcs
+  async getNarrativeArcs(): Promise<any[]> {
+    return Array.from(this.narrativeArcs.values());
+  }
+
+  async getNarrativeArcById(id: string): Promise<any | undefined> {
+    return this.narrativeArcs.get(id);
+  }
+
+  async getArcMythNodes(arcId: string): Promise<any[]> {
+    const nodes = this.arcMythNodes.get(arcId) || [];
+    return nodes.sort((a, b) => a.nodeOrder - b.nodeOrder);
+  }
+
+  // Myth Connections
+  async getMythConnections(mythId: string): Promise<any[]> {
+    return this.mythConnections.get(mythId) || [];
+  }
+
+  async getMythMaterialCulture(mythId: string): Promise<any[]> {
+    return this.mythMaterialCulture.get(mythId) || [];
   }
 
   // Spatial complexity
