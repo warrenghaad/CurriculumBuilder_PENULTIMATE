@@ -7,7 +7,9 @@ import {
   boolean, 
   decimal,
   varchar,
-  serial
+  serial,
+  primaryKey,
+  index
 } from 'drizzle-orm/pg-core';
 import { relations, sql } from 'drizzle-orm';
 import { createInsertSchema } from "drizzle-zod";
@@ -84,6 +86,79 @@ export const myths = pgTable('myths', {
   gradeAppropriate: jsonb('grade_appropriate').notNull(), // ["K-1", "2-3"] etc
   estimatedReadingTime: integer('estimated_reading_time'), // minutes
 });
+
+// ===== ENHANCED MYTH SYSTEM: MOTIFS & CONNECTIONS =====
+
+// Motifs for connecting myths across cultures
+export const motifs = pgTable('motifs', {
+  id: varchar('id', { length: 50 }).primaryKey(),
+  name: varchar('name', { length: 100 }).notNull(),
+  description: text('description').notNull(),
+  geometricTags: jsonb('geometric_tags').notNull(), // geometric concepts
+  mathematicalConcepts: jsonb('mathematical_concepts').notNull(),
+  universalPattern: text('universal_pattern').notNull(), // what this represents universally
+  spatialComplexityRange: jsonb('spatial_complexity_range').notNull(), // min/max SC levels
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+});
+
+// Junction table: myths to motifs (many-to-many)
+export const mythMotifs = pgTable('myth_motifs', {
+  mythId: varchar('myth_id', { length: 100 }).notNull().references(() => myths.id, { onDelete: 'cascade' }),
+  motifId: varchar('motif_id', { length: 50 }).notNull().references(() => motifs.id, { onDelete: 'cascade' }),
+  prominence: integer('prominence').notNull().default(1), // 1-5 how central this motif is
+  manifestation: text('manifestation').notNull(), // how this motif appears in this specific myth
+}, (table) => ({
+  pk: primaryKey({ columns: [table.mythId, table.motifId] }),
+}));
+
+// Narrative arcs that span across cultures and complexity levels
+export const narrativeArcs = pgTable('narrative_arcs', {
+  id: varchar('id', { length: 50 }).primaryKey(),
+  name: varchar('name', { length: 100 }).notNull(),
+  description: text('description').notNull(),
+  drivingTheme: varchar('driving_theme', { length: 100 }).notNull(),
+  startingSpatialComplexity: integer('starting_spatial_complexity').notNull(),
+  endingSpatialComplexity: integer('ending_spatial_complexity').notNull(),
+  educationalObjective: text('educational_objective').notNull(),
+  mathematicalProgression: text('mathematical_progression').notNull(), // how math concepts evolve
+  culturalEvolution: text('cultural_evolution').notNull(), // how cultures developed this
+  isActive: boolean('is_active').default(true).notNull(),
+});
+
+// Junction table: myths to narrative arcs with ordering
+export const arcMythNodes = pgTable('arc_myth_nodes', {
+  arcId: varchar('arc_id', { length: 50 }).notNull().references(() => narrativeArcs.id, { onDelete: 'cascade' }),
+  mythId: varchar('myth_id', { length: 100 }).notNull().references(() => myths.id, { onDelete: 'cascade' }),
+  nodeOrder: integer('node_order').notNull(),
+  transitionNarrative: text('transition_narrative'), // Story connecting to next myth
+  spatialComplexityGrowth: text('spatial_complexity_growth'), // How SC evolves at this step
+}, (table) => ({
+  pk: primaryKey({ columns: [table.arcId, table.mythId] }),
+  orderIdx: index('arc_nodes_order_idx').on(table.arcId, table.nodeOrder),
+}));
+
+// Cross-cultural myth relationships
+export const mythConnections = pgTable('myth_connections', {
+  sourceMythId: varchar('source_myth_id', { length: 100 }).notNull().references(() => myths.id, { onDelete: 'cascade' }),
+  targetMythId: varchar('target_myth_id', { length: 100 }).notNull().references(() => myths.id, { onDelete: 'cascade' }),
+  relationshipType: varchar('relationship_type', { length: 20 }).notNull(), // 'variant', 'influence', 'parallel', 'evolution'
+  description: text('description').notNull(),
+  strength: integer('strength').notNull().default(1), // 1-5 scale of connection strength
+  evidenceType: varchar('evidence_type', { length: 20 }).notNull(), // 'historical', 'thematic', 'structural'
+}, (table) => ({
+  pk: primaryKey({ columns: [table.sourceMythId, table.targetMythId] }),
+}));
+
+// Junction table: myths to material culture (many-to-many)
+export const mythMaterialCulture = pgTable('myth_material_culture', {
+  mythId: varchar('myth_id', { length: 100 }).notNull().references(() => myths.id, { onDelete: 'cascade' }),
+  materialCultureId: integer('material_culture_id').notNull().references(() => materialCulture.id, { onDelete: 'cascade' }),
+  relationType: varchar('relation_type', { length: 20 }).notNull(), // 'featured', 'inspired', 'symbolic', 'created_for'
+  narrativeRole: text('narrative_role'), // How the artifact appears in the story
+  symbolismLevel: integer('symbolism_level').default(1), // 1-5 how symbolic vs literal
+}, (table) => ({
+  pk: primaryKey({ columns: [table.mythId, table.materialCultureId] }),
+}));
 
 // ===== MATERIAL CULTURE & ARTIFACTS =====
 
