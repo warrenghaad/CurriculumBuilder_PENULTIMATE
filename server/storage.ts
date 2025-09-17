@@ -1,5 +1,12 @@
 import { users, type User, type InsertUser } from "@shared/schema";
 import { UNIVERSAL_MOTIFS, NARRATIVE_ARCS, MYTH_ARCHETYPES, MATHEMATICAL_THEMES } from './mythTaxonomy';
+import { 
+  COMPREHENSIVE_MYTHS, 
+  MYTH_MOTIF_CONNECTIONS, 
+  ARC_MYTH_NODE_CONNECTIONS, 
+  MYTH_CONNECTION_DATA, 
+  MYTH_MATERIAL_CULTURE_CONNECTIONS 
+} from './comprehensive-myth-seed';
 
 // modify the interface with any CRUD methods
 // you might need
@@ -562,6 +569,9 @@ export class MemStorage implements IStorage {
     // Initialize narrative arcs
     Object.values(NARRATIVE_ARCS).forEach(arc => this.narrativeArcs.set(arc.id, arc));
 
+    // Load comprehensive myth seed data for "lots more myths"
+    this.loadComprehensiveMythData();
+
     // Populate narrative arc myth nodes (ordered sequences)
     this.arcMythNodes.set('counting_to_construction', [
       { mythId: 'prehistoric_counting', nodeOrder: 1, role: 'foundation', description: 'Beginning with basic counting' },
@@ -601,6 +611,39 @@ export class MemStorage implements IStorage {
     console.log(`   • ${myths.length} mythological stories`);
     console.log(`   • ${Object.keys(UNIVERSAL_MOTIFS).length} universal motifs`);
     console.log(`   • ${Object.keys(NARRATIVE_ARCS).length} narrative arcs`);
+  }
+
+  private loadComprehensiveMythData() {
+    try {
+      // Load comprehensive myths (expanding from 6 to 24+ total myths)
+      COMPREHENSIVE_MYTHS.forEach(myth => {
+        this.myths.set(myth.id, myth);
+      });
+
+      // Load myth-motif connections
+      Object.entries(MYTH_MOTIF_CONNECTIONS).forEach(([mythId, motifIds]) => {
+        this.mythMotifs.set(mythId, motifIds.map(motifId => ({ motifId, strength: 'strong' })));
+      });
+
+      // Load arc-myth node connections (ordered sequences)
+      Object.entries(ARC_MYTH_NODE_CONNECTIONS).forEach(([arcId, nodes]) => {
+        this.arcMythNodes.set(arcId, nodes);
+      });
+
+      // Load myth connections (related stories)
+      Object.entries(MYTH_CONNECTION_DATA).forEach(([mythId, connections]) => {
+        this.mythConnections.set(mythId, connections);
+      });
+
+      // Load myth-material culture connections
+      Object.entries(MYTH_MATERIAL_CULTURE_CONNECTIONS).forEach(([mythId, materialIds]) => {
+        this.mythMaterialCulture.set(mythId, materialIds.map(id => ({ materialCultureId: id, connectionType: 'illustrated_by' })));
+      });
+
+      console.log(`🎭 COMPREHENSIVE MYTHOLOGY LOADED: ${COMPREHENSIVE_MYTHS.length} additional myths across all cultures and spatial complexity levels`);
+    } catch (error) {
+      console.error('Error loading comprehensive myth data:', error);
+    }
   }
 
   async getUser(id: number): Promise<User | undefined> {
