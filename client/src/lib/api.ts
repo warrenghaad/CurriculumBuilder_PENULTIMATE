@@ -77,6 +77,12 @@ export interface Myth {
   moralLesson: string;
   geometricElements: string[];
   storyContent: string;
+  // Enhanced properties for comprehensive myth system
+  archetype?: string;
+  mathematicalTheme?: string;
+  gradeAppropriate?: string[];
+  culturalContext?: string;
+  educationalObjective?: string;
 }
 
 // API Functions
@@ -125,10 +131,16 @@ export async function fetchSpatialComplexityLevels(): Promise<SpatialComplexityL
 export async function fetchMyths(filters?: {
   periodId?: string;
   spatialComplexity?: number;
+  archetype?: string;
+  mathematicalTheme?: string;
+  gradeLevel?: string;
 }): Promise<Myth[]> {
   const params = new URLSearchParams();
   if (filters?.periodId) params.set('periodId', filters.periodId);
   if (filters?.spatialComplexity !== undefined) params.set('spatialComplexity', String(filters.spatialComplexity));
+  if (filters?.archetype) params.set('archetype', filters.archetype);
+  if (filters?.mathematicalTheme) params.set('mathematicalTheme', filters.mathematicalTheme);
+  if (filters?.gradeLevel) params.set('gradeLevel', filters.gradeLevel);
   
   const response = await fetch(`${API_BASE}/myths?${params}`);
   if (!response.ok) throw new Error('Failed to fetch myths');

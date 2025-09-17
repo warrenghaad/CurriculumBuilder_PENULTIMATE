@@ -57,14 +57,34 @@ export const useSpatialComplexityLevels = () => {
   });
 };
 
-// Myths
+// Myths (enhanced with additional filters)
 export const useMyths = (filters?: {
   periodId?: string;
   spatialComplexity?: number;
+  archetype?: string;
+  mathematicalTheme?: string;
+  gradeLevel?: string;
 }) => {
   return useQuery<Myth[]>({
     queryKey: ['myths', filters],
     queryFn: () => fetchMyths(filters),
+    staleTime: 1000 * 60 * 5,
+  });
+};
+
+// Enhanced mythology system hooks
+export const useNarrativeArcs = () => {
+  return useQuery({
+    queryKey: ['narrative-arcs'],
+    queryFn: () => fetch('/api/narrative-arcs').then(res => res.json()),
+    staleTime: 1000 * 60 * 5,
+  });
+};
+
+export const useMotifs = () => {
+  return useQuery({
+    queryKey: ['motifs'],
+    queryFn: () => fetch('/api/motifs').then(res => res.json()),
     staleTime: 1000 * 60 * 5,
   });
 };

@@ -9,11 +9,12 @@ import ActivityPanel from "./ActivityPanel";
 import ProgressTracker from "./ProgressTracker";
 import TeacherResources from "./TeacherResources";
 import SimpleMaterialExplorer from "./SimpleMaterialExplorer";
+import ArcExplorer from "./ArcExplorer";
 import { useCurriculum } from "../lib/stores/useCurriculum";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
-import { BookOpen, Users, Target, Settings, Archive } from "lucide-react";
+import { BookOpen, Users, Target, Settings, Archive, TreePine } from "lucide-react";
 
 const CurriculumPlatform: React.FC = () => {
   const { 
@@ -63,7 +64,7 @@ const CurriculumPlatform: React.FC = () => {
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-8">
-          <TabsList className="grid w-full grid-cols-5 bg-gradient-to-r from-indigo-100 to-purple-100 p-2 rounded-xl shadow-lg backdrop-blur-sm">
+          <TabsList className="grid w-full grid-cols-6 bg-gradient-to-r from-indigo-100 to-purple-100 p-2 rounded-xl shadow-lg backdrop-blur-sm">
             <TabsTrigger 
               value="learn" 
               className="flex items-center space-x-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-indigo-500 data-[state=active]:to-purple-500 data-[state=active]:text-white transition-all duration-300 transform hover:scale-105 rounded-lg"
@@ -98,6 +99,13 @@ const CurriculumPlatform: React.FC = () => {
             >
               <Settings className="h-4 w-4" />
               <span className="font-medium">Progress</span>
+            </TabsTrigger>
+            <TabsTrigger 
+              value="patterns" 
+              className="flex items-center space-x-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-emerald-500 data-[state=active]:to-teal-500 data-[state=active]:text-white transition-all duration-300 transform hover:scale-105 rounded-lg"
+            >
+              <TreePine className="h-4 w-4" />
+              <span className="font-medium">Tree of Patterns</span>
             </TabsTrigger>
           </TabsList>
 
@@ -201,6 +209,11 @@ const CurriculumPlatform: React.FC = () => {
           {/* Progress Tab - Tracking and teacher resources */}
           <TabsContent value="progress" className="space-y-6">
             {showTeacherMode ? <TeacherResources /> : <ProgressTracker />}
+          </TabsContent>
+
+          {/* Tree of Patterns Tab - Enhanced mythology and narrative arc exploration */}
+          <TabsContent value="patterns" className="space-y-6">
+            <ArcExplorer />
           </TabsContent>
         </Tabs>
       </div>
