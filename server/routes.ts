@@ -85,18 +85,112 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // ===== MYTHS & STORIES =====
+  // ===== ENHANCED MYTHS & STORIES SYSTEM =====
+  // Get myths with enhanced filtering for the Tree of Patterns metaphor
   app.get('/api/myths', async (req, res) => {
     try {
-      const { periodId, spatialComplexity } = req.query;
+      const { periodId, spatialComplexity, archetype, mathematicalTheme, gradeLevel } = req.query;
       const myths = await storage.getMyths({
         periodId: periodId as string,
-        spatialComplexity: spatialComplexity ? parseInt(spatialComplexity as string) : undefined
+        spatialComplexity: spatialComplexity ? parseInt(spatialComplexity as string) : undefined,
+        archetype: archetype as string,
+        mathematicalTheme: mathematicalTheme as string,
+        gradeLevel: gradeLevel as string
       });
       res.json(myths);
     } catch (error) {
       console.error('Error fetching myths:', error);
       res.status(500).json({ error: 'Failed to fetch myths' });
+    }
+  });
+
+  // Get single myth with all related data (motifs, connections, artifacts)
+  app.get('/api/myths/:id', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const myth = await storage.getMythById(id);
+      
+      if (!myth) {
+        return res.status(404).json({ error: 'Myth not found' });
+      }
+
+      // Enrich myth with related data for Tree of Patterns visualization
+      const motifs = await storage.getMythMotifs(id);
+      const connections = await storage.getMythConnections(id);
+      const materialCulture = await storage.getMythMaterialCulture(id);
+
+      res.json({
+        ...myth,
+        motifs,
+        connections,
+        relatedArtifacts: materialCulture
+      });
+    } catch (error) {
+      console.error('Error fetching myth:', error);
+      res.status(500).json({ error: 'Failed to fetch myth' });
+    }
+  });
+
+  // ===== UNIVERSAL MOTIFS =====
+  // Get all universal motifs that connect across civilizations
+  app.get('/api/motifs', async (req, res) => {
+    try {
+      const motifs = await storage.getMotifs();
+      res.json(motifs);
+    } catch (error) {
+      console.error('Error fetching motifs:', error);
+      res.status(500).json({ error: 'Failed to fetch motifs' });
+    }
+  });
+
+  // Get single motif with its geometric and mathematical details
+  app.get('/api/motifs/:id', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const motif = await storage.getMotifById(id);
+      
+      if (!motif) {
+        return res.status(404).json({ error: 'Motif not found' });
+      }
+
+      res.json(motif);
+    } catch (error) {
+      console.error('Error fetching motif:', error);
+      res.status(500).json({ error: 'Failed to fetch motif' });
+    }
+  });
+
+  // ===== NARRATIVE ARCS (Tree Branches) =====
+  // Get all narrative arcs showing civilization evolution paths
+  app.get('/api/narrative-arcs', async (req, res) => {
+    try {
+      const arcs = await storage.getNarrativeArcs();
+      res.json(arcs);
+    } catch (error) {
+      console.error('Error fetching narrative arcs:', error);
+      res.status(500).json({ error: 'Failed to fetch narrative arcs' });
+    }
+  });
+
+  // Get single narrative arc with ordered myth nodes for progression visualization
+  app.get('/api/narrative-arcs/:id', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const arc = await storage.getNarrativeArcById(id);
+      
+      if (!arc) {
+        return res.status(404).json({ error: 'Narrative arc not found' });
+      }
+
+      const mythNodes = await storage.getArcMythNodes(id);
+      
+      res.json({
+        ...arc,
+        mythNodes
+      });
+    } catch (error) {
+      console.error('Error fetching narrative arc:', error);
+      res.status(500).json({ error: 'Failed to fetch narrative arc' });
     }
   });
 

@@ -1,4 +1,5 @@
 import { users, type User, type InsertUser } from "@shared/schema";
+import { UNIVERSAL_MOTIFS, NARRATIVE_ARCS, MYTH_ARCHETYPES, MATHEMATICAL_THEMES } from './mythTaxonomy';
 
 // modify the interface with any CRUD methods
 // you might need
@@ -387,7 +388,7 @@ export class MemStorage implements IStorage {
 
     sampleLessons.forEach(lesson => this.lessons.set(lesson.id, lesson));
 
-    // Initialize myths
+    // Initialize enhanced myths with taxonomy fields
     const myths = [
       {
         id: 'isis_geometry',
@@ -395,9 +396,14 @@ export class MemStorage implements IStorage {
         title: 'Isis and the Sacred Circle',
         description: 'How Isis used perfect circles to protect Egypt',
         spatialComplexity: 1,
+        archetype: MYTH_ARCHETYPES.SACRED_GEOMETRY,
+        mathematicalTheme: MATHEMATICAL_THEMES.BASIC_SHAPES,
+        gradeAppropriate: ['K-1', '2-3'],
         moralLesson: 'Perfection comes through understanding mathematical beauty',
         geometricElements: ['circles', 'protection patterns'],
-        storyContent: 'Long ago, the goddess Isis needed to protect Egypt from chaos. She discovered that perfect circles had magical protective power...'
+        storyContent: 'Long ago, the goddess Isis needed to protect Egypt from chaos. She discovered that perfect circles had magical protective power. By drawing perfect circles around temples and cities, she could keep out evil spirits and bring harmony to the land. The people learned that mathematics itself held divine power.',
+        culturalContext: 'Egyptian reverence for geometric perfection in religious contexts',
+        educationalFocus: 'Understanding circles and their symbolic meaning across cultures'
       },
       {
         id: 'marduk_patterns',
@@ -405,13 +411,187 @@ export class MemStorage implements IStorage {
         title: 'Marduk and the City Grid',
         description: 'How Marduk organized chaos into geometric city patterns',
         spatialComplexity: 2,
-        moralLesson: 'Organization and planning create harmony',
-        geometricElements: ['grid systems', 'urban planning'],
-        storyContent: 'When Marduk defeated the chaos monster, he used geometric grids to create the first ordered city...'
+        archetype: MYTH_ARCHETYPES.ARCHITECTURAL_CHALLENGE,
+        mathematicalTheme: MATHEMATICAL_THEMES.CONSTRUCTION,
+        gradeAppropriate: ['2-3', '4-5'],
+        moralLesson: 'Organization and planning create harmony from chaos',
+        geometricElements: ['grid systems', 'urban planning', 'right angles'],
+        storyContent: 'When Marduk defeated the chaos monster Tiamat, the world was left in disorder. To bring peace, Marduk invented the first city grid - straight streets meeting at right angles, with squares for markets and rectangles for houses. This geometric order became the foundation of civilization.',
+        culturalContext: 'Mesopotamian innovation in urban planning and city design',
+        educationalFocus: 'Grid systems and how geometric planning enables community organization'
+      },
+      {
+        id: 'thoth_measurement',
+        periodId: 'ancient_egypt',
+        title: 'Thoth and the Sacred Cubit',
+        description: 'How the god Thoth invented precise measurement',
+        spatialComplexity: 2,
+        archetype: MYTH_ARCHETYPES.MEASUREMENT_DILEMMA,
+        mathematicalTheme: MATHEMATICAL_THEMES.MEASUREMENT,
+        gradeAppropriate: ['2-3', '4-5'],
+        moralLesson: 'Accurate measurement enables fair cooperation and great achievements',
+        geometricElements: ['standard units', 'proportion', 'golden ratio'],
+        storyContent: 'When the Egyptians wanted to build temples that would last forever, they needed measurements that never changed. The wise god Thoth created the Sacred Cubit - a standard length based on divine proportions. With this perfect measure, they could build pyramids that reached toward the heavens.',
+        culturalContext: 'Egyptian standardization of measurement for monumental architecture',
+        educationalFocus: 'Why standardized measurement systems are essential for civilization'
+      },
+      {
+        id: 'islamic_infinity',
+        periodId: 'islamic_golden_age',
+        title: 'The Pattern That Never Ends',
+        description: 'How Islamic artists discovered infinite tessellation',
+        spatialComplexity: 4,
+        archetype: MYTH_ARCHETYPES.ARTISTIC_BREAKTHROUGH,
+        mathematicalTheme: MATHEMATICAL_THEMES.TESSELLATION,
+        gradeAppropriate: ['4-5', '6-8'],
+        moralLesson: 'Mathematical beauty reflects divine unity and infinite creativity',
+        geometricElements: ['8-fold symmetry', 'infinite patterns', 'tessellation'],
+        storyContent: 'In the gardens of Cordoba, a young artist discovered that certain shapes could fit together perfectly, creating patterns that went on forever without gap or overlap. These infinite tessellations became a way to represent the infinite nature of divine creation, covering mosque walls with mathematical prayers.',
+        culturalContext: 'Islamic geometric art as spiritual practice and mathematical exploration',
+        educationalFocus: 'Tessellation principles and the mathematics of infinite patterns'
+      },
+      {
+        id: 'prehistoric_counting',
+        periodId: 'prehistory',
+        title: 'The First Counter',
+        description: 'How early humans learned to count using natural patterns',
+        spatialComplexity: 0,
+        archetype: MYTH_ARCHETYPES.DISCOVERY,
+        mathematicalTheme: MATHEMATICAL_THEMES.COUNTING,
+        gradeAppropriate: ['K-1'],
+        moralLesson: 'Paying attention to patterns helps us understand our world',
+        geometricElements: ['dots', 'grouping', 'tally marks'],
+        storyContent: 'Long before cities or writing, a young cave dweller noticed that animals traveled in groups. By marking dots on cave walls - one dot for each animal - they invented counting. This simple discovery became the foundation of all mathematics.',
+        culturalContext: 'Prehistoric origins of mathematical thinking and record keeping',
+        educationalFocus: 'One-to-one correspondence and the origins of counting'
+      },
+      {
+        id: 'mesopotamian_wheel',
+        periodId: 'mesopotamia',
+        title: 'The Circle That Rolls',
+        description: 'The invention of the wheel through understanding circles',
+        spatialComplexity: 1,
+        archetype: MYTH_ARCHETYPES.FIRST_TOOL,
+        mathematicalTheme: MATHEMATICAL_THEMES.BASIC_SHAPES,
+        gradeAppropriate: ['K-1', '2-3'],
+        moralLesson: 'Understanding shapes can solve practical problems',
+        geometricElements: ['circles', 'rotation', 'center point'],
+        storyContent: 'A Mesopotamian potter noticed that round clay discs rolled smoothly while square ones bumped. By understanding the special properties of circles - how every point on the edge is the same distance from the center - they invented the wheel, changing transportation forever.',
+        culturalContext: 'Mesopotamian technological innovation through geometric insight',
+        educationalFocus: 'Properties of circles and center-radius relationships'
       }
     ];
 
     myths.forEach(myth => this.myths.set(myth.id, myth));
+
+    // Populate myth-motif relationships
+    this.mythMotifs.set('isis_geometry', [
+      { motifId: 'circle', relevance: 'primary', usage: 'Sacred circles for protection' },
+      { motifId: 'symmetrical_design', relevance: 'secondary', usage: 'Divine balance and harmony' }
+    ]);
+    
+    this.mythMotifs.set('marduk_patterns', [
+      { motifId: 'foundation_square', relevance: 'primary', usage: 'Grid-based city planning' },
+      { motifId: 'cross_intersection', relevance: 'secondary', usage: 'Streets meeting at right angles' }
+    ]);
+    
+    this.mythMotifs.set('thoth_measurement', [
+      { motifId: 'measuring_tool', relevance: 'primary', usage: 'Sacred cubit as divine standard' },
+      { motifId: 'triangle_stability', relevance: 'secondary', usage: 'Pyramid proportions' }
+    ]);
+    
+    this.mythMotifs.set('islamic_infinity', [
+      { motifId: 'repeating_pattern', relevance: 'primary', usage: 'Infinite tessellation' },
+      { motifId: 'symmetrical_design', relevance: 'primary', usage: '8-fold rotational symmetry' }
+    ]);
+    
+    this.mythMotifs.set('prehistoric_counting', [
+      { motifId: 'repeating_pattern', relevance: 'primary', usage: 'Dots and tally marks' }
+    ]);
+    
+    this.mythMotifs.set('mesopotamian_wheel', [
+      { motifId: 'circle', relevance: 'primary', usage: 'Wheel as perfect circle' }
+    ]);
+
+    // Populate myth connections (related myths across cultures/periods)
+    this.mythConnections.set('isis_geometry', [
+      { relatedMythId: 'islamic_infinity', connectionType: 'geometric_evolution', description: 'Circle motif evolving to complex patterns' },
+      { relatedMythId: 'mesopotamian_wheel', connectionType: 'shape_mastery', description: 'Understanding circular perfection' }
+    ]);
+    
+    this.mythConnections.set('marduk_patterns', [
+      { relatedMythId: 'thoth_measurement', connectionType: 'precision_development', description: 'From city grids to measurement standards' }
+    ]);
+    
+    this.mythConnections.set('prehistoric_counting', [
+      { relatedMythId: 'thoth_measurement', connectionType: 'mathematical_evolution', description: 'From counting to precise measurement' },
+      { relatedMythId: 'marduk_patterns', connectionType: 'organizational_thinking', description: 'From counting to spatial organization' }
+    ]);
+
+    // Populate myth-material culture relationships
+    this.mythMaterialCulture.set('isis_geometry', [
+      { materialId: 5, relationship: 'inspiration', description: 'Pyramid geometry reflects divine circular perfection' }
+    ]);
+    
+    this.mythMaterialCulture.set('marduk_patterns', [
+      { materialId: 3, relationship: 'direct_connection', description: 'Cylinder seals show grid-like narrative organization' },
+      { materialId: 4, relationship: 'architectural_embodiment', description: 'Ziggurat represents ordered geometric planning' }
+    ]);
+    
+    this.mythMaterialCulture.set('thoth_measurement', [
+      { materialId: 5, relationship: 'practical_application', description: 'Great Pyramid built using divine measurement standards' },
+      { materialId: 6, relationship: 'artistic_system', description: 'Egyptian grid system implements sacred proportions' }
+    ]);
+    
+    this.mythMaterialCulture.set('islamic_infinity', [
+      { materialId: 7, relationship: 'artistic_achievement', description: 'Alhambra patterns embody infinite tessellation principles' }
+    ]);
+    
+    this.mythMaterialCulture.set('prehistoric_counting', [
+      { materialId: 1, relationship: 'early_evidence', description: 'Cave paintings show pattern recognition and counting' },
+      { materialId: 2, relationship: 'counting_innovation', description: 'Ishango bone demonstrates early mathematical thinking' }
+    ]);
+    
+    this.mythMaterialCulture.set('mesopotamian_wheel', [
+      { materialId: 3, relationship: 'technological_context', description: 'Cylinder seal technology enabled by circular understanding' }
+    ]);
+
+    // Initialize motifs from taxonomy
+    Object.values(UNIVERSAL_MOTIFS).forEach(motif => this.motifs.set(motif.id, motif));
+
+    // Initialize narrative arcs
+    Object.values(NARRATIVE_ARCS).forEach(arc => this.narrativeArcs.set(arc.id, arc));
+
+    // Populate narrative arc myth nodes (ordered sequences)
+    this.arcMythNodes.set('counting_to_construction', [
+      { mythId: 'prehistoric_counting', nodeOrder: 1, role: 'foundation', description: 'Beginning with basic counting' },
+      { mythId: 'thoth_measurement', nodeOrder: 2, role: 'development', description: 'Evolving to standardized measurement' },
+      { mythId: 'marduk_patterns', nodeOrder: 3, role: 'culmination', description: 'Applying measurement to city construction' }
+    ]);
+    
+    this.arcMythNodes.set('symmetry_mastery', [
+      { mythId: 'isis_geometry', nodeOrder: 1, role: 'foundation', description: 'Understanding basic circular symmetry' },
+      { mythId: 'mesopotamian_wheel', nodeOrder: 2, role: 'application', description: 'Applying circular understanding practically' },
+      { mythId: 'islamic_infinity', nodeOrder: 3, role: 'mastery', description: 'Achieving complex symmetrical patterns' }
+    ]);
+    
+    this.arcMythNodes.set('measurement_precision', [
+      { mythId: 'mesopotamian_wheel', nodeOrder: 1, role: 'foundation', description: 'Understanding basic circular measurement' },
+      { mythId: 'thoth_measurement', nodeOrder: 2, role: 'systematization', description: 'Creating standard measurement systems' },
+      { mythId: 'marduk_patterns', nodeOrder: 3, role: 'application', description: 'Using precision for architectural planning' }
+    ]);
+    
+    this.arcMythNodes.set('circle_exploration', [
+      { mythId: 'isis_geometry', nodeOrder: 1, role: 'spiritual_foundation', description: 'Sacred understanding of circular perfection' },
+      { mythId: 'mesopotamian_wheel', nodeOrder: 2, role: 'practical_innovation', description: 'Technological application of circular properties' },
+      { mythId: 'islamic_infinity', nodeOrder: 3, role: 'mathematical_mastery', description: 'Advanced geometric applications' }
+    ]);
+    
+    this.arcMythNodes.set('pattern_evolution', [
+      { mythId: 'prehistoric_counting', nodeOrder: 1, role: 'primitive_patterns', description: 'Simple dot and line patterns' },
+      { mythId: 'marduk_patterns', nodeOrder: 2, role: 'organized_patterns', description: 'Systematic grid organization' },
+      { mythId: 'islamic_infinity', nodeOrder: 3, role: 'complex_patterns', description: 'Infinite mathematical tessellation' }
+    ]);
 
     console.log('📚 Initialized storage with comprehensive catalog:');
     console.log(`   • ${periods.length} cultural periods`);
@@ -419,6 +599,8 @@ export class MemStorage implements IStorage {
     console.log(`   • ${patternQuestMaterials.length} material culture items`);
     console.log(`   • ${sampleLessons.length} sample lessons`);
     console.log(`   • ${myths.length} mythological stories`);
+    console.log(`   • ${Object.keys(UNIVERSAL_MOTIFS).length} universal motifs`);
+    console.log(`   • ${Object.keys(NARRATIVE_ARCS).length} narrative arcs`);
   }
 
   async getUser(id: number): Promise<User | undefined> {
@@ -507,27 +689,34 @@ export class MemStorage implements IStorage {
     mathematicalTheme?: string;
     gradeLevel?: string;
   }): Promise<any[]> {
-    let results = Array.from(this.myths.values());
-    
-    if (filters.periodId) {
-      results = results.filter(myth => myth.periodId === filters.periodId);
+    try {
+      let results = Array.from(this.myths.values());
+      
+      // Defensive filtering with null/undefined checks
+      if (filters.periodId && typeof filters.periodId === 'string') {
+        results = results.filter(myth => myth && myth.periodId === filters.periodId);
+      }
+      if (typeof filters.spatialComplexity === 'number') {
+        results = results.filter(myth => myth && myth.spatialComplexity === filters.spatialComplexity);
+      }
+      if (filters.archetype && typeof filters.archetype === 'string') {
+        results = results.filter(myth => myth && myth.archetype === filters.archetype);
+      }
+      if (filters.mathematicalTheme && typeof filters.mathematicalTheme === 'string') {
+        results = results.filter(myth => myth && myth.mathematicalTheme === filters.mathematicalTheme);
+      }
+      if (filters.gradeLevel && typeof filters.gradeLevel === 'string') {
+        results = results.filter(myth => 
+          myth && myth.gradeAppropriate && Array.isArray(myth.gradeAppropriate) &&
+          myth.gradeAppropriate.includes(filters.gradeLevel)
+        );
+      }
+      
+      return results || [];
+    } catch (error) {
+      console.error('Error filtering myths:', error);
+      return [];
     }
-    if (filters.spatialComplexity !== undefined) {
-      results = results.filter(myth => myth.spatialComplexity === filters.spatialComplexity);
-    }
-    if (filters.archetype) {
-      results = results.filter(myth => myth.archetype === filters.archetype);
-    }
-    if (filters.mathematicalTheme) {
-      results = results.filter(myth => myth.mathematicalTheme === filters.mathematicalTheme);
-    }
-    if (filters.gradeLevel) {
-      results = results.filter(myth => 
-        myth.gradeAppropriate && myth.gradeAppropriate.includes(filters.gradeLevel)
-      );
-    }
-    
-    return results;
   }
 
   async getMythById(id: string): Promise<any | undefined> {
@@ -544,30 +733,89 @@ export class MemStorage implements IStorage {
   }
 
   async getMythMotifs(mythId: string): Promise<any[]> {
-    return this.mythMotifs.get(mythId) || [];
+    try {
+      if (!mythId || typeof mythId !== 'string') {
+        console.warn('Invalid mythId provided to getMythMotifs:', mythId);
+        return [];
+      }
+      const motifs = this.mythMotifs.get(mythId);
+      return Array.isArray(motifs) ? motifs : [];
+    } catch (error) {
+      console.error('Error getting myth motifs:', error);
+      return [];
+    }
   }
 
   // Narrative Arcs
   async getNarrativeArcs(): Promise<any[]> {
-    return Array.from(this.narrativeArcs.values());
+    try {
+      return Array.from(this.narrativeArcs.values());
+    } catch (error) {
+      console.error('Error getting narrative arcs:', error);
+      return [];
+    }
   }
 
   async getNarrativeArcById(id: string): Promise<any | undefined> {
-    return this.narrativeArcs.get(id);
+    try {
+      if (!id || typeof id !== 'string') {
+        return undefined;
+      }
+      return this.narrativeArcs.get(id);
+    } catch (error) {
+      console.error('Error getting narrative arc by id:', error);
+      return undefined;
+    }
   }
 
   async getArcMythNodes(arcId: string): Promise<any[]> {
-    const nodes = this.arcMythNodes.get(arcId) || [];
-    return nodes.sort((a, b) => a.nodeOrder - b.nodeOrder);
+    try {
+      if (!arcId || typeof arcId !== 'string') {
+        console.warn('Invalid arcId provided to getArcMythNodes:', arcId);
+        return [];
+      }
+      const nodes = this.arcMythNodes.get(arcId);
+      if (!Array.isArray(nodes)) {
+        return [];
+      }
+      return nodes.sort((a, b) => {
+        const orderA = typeof a.nodeOrder === 'number' ? a.nodeOrder : 0;
+        const orderB = typeof b.nodeOrder === 'number' ? b.nodeOrder : 0;
+        return orderA - orderB;
+      });
+    } catch (error) {
+      console.error('Error getting arc myth nodes:', error);
+      return [];
+    }
   }
 
   // Myth Connections
   async getMythConnections(mythId: string): Promise<any[]> {
-    return this.mythConnections.get(mythId) || [];
+    try {
+      if (!mythId || typeof mythId !== 'string') {
+        console.warn('Invalid mythId provided to getMythConnections:', mythId);
+        return [];
+      }
+      const connections = this.mythConnections.get(mythId);
+      return Array.isArray(connections) ? connections : [];
+    } catch (error) {
+      console.error('Error getting myth connections:', error);
+      return [];
+    }
   }
 
   async getMythMaterialCulture(mythId: string): Promise<any[]> {
-    return this.mythMaterialCulture.get(mythId) || [];
+    try {
+      if (!mythId || typeof mythId !== 'string') {
+        console.warn('Invalid mythId provided to getMythMaterialCulture:', mythId);
+        return [];
+      }
+      const materials = this.mythMaterialCulture.get(mythId);
+      return Array.isArray(materials) ? materials : [];
+    } catch (error) {
+      console.error('Error getting myth material culture:', error);
+      return [];
+    }
   }
 
   // Spatial complexity
