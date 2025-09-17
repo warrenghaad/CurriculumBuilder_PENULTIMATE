@@ -1,6 +1,7 @@
 import React, { useState, Suspense } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, Environment } from "@react-three/drei";
+import * as THREE from "three";
 import GradeSelector from "./GradeSelector";
 import GeometricViewer from "./GeometricViewer";
 import HistoricalTimeline from "./HistoricalTimeline";
@@ -26,6 +27,16 @@ const CurriculumPlatform: React.FC = () => {
   } = useCurriculum();
 
   const [activeTab, setActiveTab] = useState("learn");
+
+  // WebGL capability check
+  const isWebGLAvailable = () => {
+    try {
+      const canvas = document.createElement('canvas');
+      return !!(window.WebGLRenderingContext && canvas.getContext('webgl'));
+    } catch (e) {
+      return false;
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
@@ -148,26 +159,44 @@ const CurriculumPlatform: React.FC = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="h-96 p-6">
-                <Suspense fallback={
-                  <div className="flex items-center justify-center h-full">
+                {isWebGLAvailable() && activeTab === 'learn' ? (
+                  <Suspense fallback={
+                    <div className="flex items-center justify-center h-full">
+                      <div className="text-center">
+                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
+                        <p className="text-gray-600">Loading 3D viewer...</p>
+                      </div>
+                    </div>
+                  }>
+                    <Canvas
+                      camera={{ position: [0, 0, 8], fov: 60 }}
+                      className="w-full h-full rounded-lg"
+                      dpr={[1, 1.5]}
+                      gl={{
+                        antialias: true,
+                        powerPreference: 'high-performance',
+                        failIfMajorPerformanceCaveat: false,
+                        preserveDrawingBuffer: false
+                      }}
+                    >
+                      <color attach="background" args={["#f8fafc"]} />
+                      <ambientLight intensity={0.6} />
+                      <directionalLight position={[10, 10, 5]} intensity={0.8} />
+                      <GeometricViewer />
+                      <OrbitControls enablePan={true} enableZoom={true} enableRotate={true} />
+                    </Canvas>
+                  </Suspense>
+                ) : (
+                  <div className="flex items-center justify-center h-full bg-gray-100 rounded-lg">
                     <div className="text-center">
-                      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
-                      <p className="text-gray-600">Loading 3D viewer...</p>
+                      <div className="text-4xl mb-4">📐</div>
+                      <p className="text-gray-600 font-medium">3D Geometry Viewer</p>
+                      <p className="text-gray-500 text-sm">
+                        {!isWebGLAvailable() ? 'WebGL not available on this device' : 'Switch to Learn tab to view 3D shapes'}
+                      </p>
                     </div>
                   </div>
-                }>
-                  <Canvas
-                    camera={{ position: [0, 0, 8], fov: 60 }}
-                    className="w-full h-full rounded-lg"
-                  >
-                    <color attach="background" args={["#f8fafc"]} />
-                    <ambientLight intensity={0.6} />
-                    <directionalLight position={[10, 10, 5]} intensity={0.8} />
-                    <GeometricViewer />
-                    <OrbitControls enablePan={true} enableZoom={true} enableRotate={true} />
-                    <Environment preset="studio" />
-                  </Canvas>
-                </Suspense>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
@@ -184,19 +213,40 @@ const CurriculumPlatform: React.FC = () => {
                 <CardTitle>Shape Manipulation Lab</CardTitle>
               </CardHeader>
               <CardContent className="h-96">
-                <Suspense fallback={
-                  <div className="flex items-center justify-center h-full">
-                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+                {isWebGLAvailable() && activeTab === 'explore' ? (
+                  <Suspense fallback={
+                    <div className="flex items-center justify-center h-full">
+                      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+                    </div>
+                  }>
+                    <Canvas 
+                      camera={{ position: [0, 0, 8], fov: 60 }}
+                      dpr={[1, 1.5]}
+                      gl={{
+                        antialias: true,
+                        powerPreference: 'high-performance',
+                        failIfMajorPerformanceCaveat: false,
+                        preserveDrawingBuffer: false
+                      }}
+                    >
+                      <color attach="background" args={["#1a1a2e"]} />
+                      <ambientLight intensity={0.4} />
+                      <pointLight position={[10, 10, 10]} />
+                      <GeometricViewer interactive={true} />
+                      <OrbitControls />
+                    </Canvas>
+                  </Suspense>
+                ) : (
+                  <div className="flex items-center justify-center h-full bg-gray-800 rounded-lg">
+                    <div className="text-center text-white">
+                      <div className="text-4xl mb-4">🔧</div>
+                      <p className="font-medium">Interactive Shape Lab</p>
+                      <p className="text-gray-400 text-sm">
+                        {!isWebGLAvailable() ? 'WebGL not available on this device' : 'Switch to Explore tab to manipulate 3D shapes'}
+                      </p>
+                    </div>
                   </div>
-                }>
-                  <Canvas camera={{ position: [0, 0, 8], fov: 60 }}>
-                    <color attach="background" args={["#1a1a2e"]} />
-                    <ambientLight intensity={0.4} />
-                    <pointLight position={[10, 10, 10]} />
-                    <GeometricViewer interactive={true} />
-                    <OrbitControls />
-                  </Canvas>
-                </Suspense>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
