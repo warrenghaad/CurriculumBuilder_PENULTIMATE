@@ -58,6 +58,18 @@ export interface IStorage {
   
   // Achievements
   getAchievements(): Promise<any[]>;
+  
+  // Progress Tracking Methods
+  saveStudentProgress(userId: number, progressData: any): Promise<any>;
+  getStudentProgress(userId: number): Promise<any>;
+  updateSkillMastery(userId: number, skillName: string, masteryData: any): Promise<any>;
+  recordAssessment(assessment: any): Promise<any>;
+  awardBadge(userId: number, badgeData: any): Promise<any>;
+  getStudentAnalytics(userId: number): Promise<any>;
+  getBadgesEarned(userId: number): Promise<any[]>;
+  getAssessments(userId: number, filters?: { lessonId?: number; type?: string }): Promise<any[]>;
+  trackLearningInteraction(trajectory: any): Promise<any>;
+  getSkillMastery(userId: number, skillName?: string): Promise<any[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -74,7 +86,18 @@ export class MemStorage implements IStorage {
   private mythMaterialCulture: Map<string, any[]>; // mythId -> related artifacts
   private spatialComplexity: Map<number, any>;
   private achievements: Map<string, any>;
+  
+  // Progress tracking maps
+  private studentProgress: Map<number, any>; // userId -> progress
+  private skillMastery: Map<string, any[]>; // userId_skillName -> mastery data
+  private assessments: Map<number, any[]>; // userId -> assessments
+  private badgesEarned: Map<number, any[]>; // userId -> badges
+  private learningTrajectory: Map<number, any[]>; // userId -> trajectory data
+  
   currentId: number;
+  private assessmentId: number;
+  private badgeId: number;
+  private trajectoryId: number;
 
   constructor() {
     this.users = new Map();
@@ -90,7 +113,18 @@ export class MemStorage implements IStorage {
     this.mythMaterialCulture = new Map();
     this.spatialComplexity = new Map();
     this.achievements = new Map();
+    
+    // Initialize progress tracking maps
+    this.studentProgress = new Map();
+    this.skillMastery = new Map();
+    this.assessments = new Map();
+    this.badgesEarned = new Map();
+    this.learningTrajectory = new Map();
+    
     this.currentId = 1;
+    this.assessmentId = 1;
+    this.badgeId = 1;
+    this.trajectoryId = 1;
     this.initializeData();
   }
 
@@ -869,6 +903,253 @@ export class MemStorage implements IStorage {
   // Achievements
   async getAchievements(): Promise<any[]> {
     return Array.from(this.achievements.values());
+  }
+
+  // Progress Tracking Methods
+  async saveStudentProgress(userId: number, progressData: any): Promise<any> {
+    try {
+      const existingProgress = this.studentProgress.get(userId);
+      const updatedProgress = {
+        ...existingProgress,
+        ...progressData,
+        userId,
+        updatedAt: new Date().toISOString()
+      };
+      this.studentProgress.set(userId, updatedProgress);
+      return updatedProgress;
+    } catch (error) {
+      console.error('Error saving student progress:', error);
+      throw error;
+    }
+  }
+
+  async getStudentProgress(userId: number): Promise<any> {
+    try {
+      const progress = this.studentProgress.get(userId);
+      if (!progress) {
+        // Create initial progress record
+        const newProgress = {
+          userId,
+          totalXp: 0,
+          currentLevel: 1,
+          overallMastery: 0,
+          erasCompleted: [],
+          currentEraId: 'prehistory',
+          eraProgressPercentage: {},
+          totalTimeSpent: 0,
+          lastActiveAt: new Date().toISOString(),
+          streakDays: 0,
+          createdAt: new Date().toISOString()
+        };
+        this.studentProgress.set(userId, newProgress);
+        return newProgress;
+      }
+      return progress;
+    } catch (error) {
+      console.error('Error getting student progress:', error);
+      return null;
+    }
+  }
+
+  async updateSkillMastery(userId: number, skillName: string, masteryData: any): Promise<any> {
+    try {
+      const key = `${userId}_${skillName}`;
+      const existingMastery = this.skillMastery.get(key) || [];
+      const newMastery = {
+        ...masteryData,
+        userId,
+        skillName,
+        updatedAt: new Date().toISOString()
+      };
+      existingMastery.push(newMastery);
+      this.skillMastery.set(key, existingMastery);
+      return newMastery;
+    } catch (error) {
+      console.error('Error updating skill mastery:', error);
+      throw error;
+    }
+  }
+
+  async getSkillMastery(userId: number, skillName?: string): Promise<any[]> {
+    try {
+      if (skillName) {
+        const key = `${userId}_${skillName}`;
+        return this.skillMastery.get(key) || [];
+      }
+      
+      // Get all skills for user
+      const allSkills: any[] = [];
+      for (const [key, value] of this.skillMastery.entries()) {
+        if (key.startsWith(`${userId}_`)) {
+          allSkills.push(...value);
+        }
+      }
+      return allSkills;
+    } catch (error) {
+      console.error('Error getting skill mastery:', error);
+      return [];
+    }
+  }
+
+  async recordAssessment(assessment: any): Promise<any> {
+    try {
+      const userId = assessment.userId;
+      const existingAssessments = this.assessments.get(userId) || [];
+      const newAssessment = {
+        ...assessment,
+        id: this.assessmentId++,
+        completedAt: new Date().toISOString()
+      };
+      existingAssessments.push(newAssessment);
+      this.assessments.set(userId, existingAssessments);
+      return newAssessment;
+    } catch (error) {
+      console.error('Error recording assessment:', error);
+      throw error;
+    }
+  }
+
+  async getAssessments(userId: number, filters?: { lessonId?: number; type?: string }): Promise<any[]> {
+    try {
+      let assessments = this.assessments.get(userId) || [];
+      
+      if (filters?.lessonId) {
+        assessments = assessments.filter(a => a.lessonId === filters.lessonId);
+      }
+      if (filters?.type) {
+        assessments = assessments.filter(a => a.assessmentType === filters.type);
+      }
+      
+      return assessments;
+    } catch (error) {
+      console.error('Error getting assessments:', error);
+      return [];
+    }
+  }
+
+  async awardBadge(userId: number, badgeData: any): Promise<any> {
+    try {
+      const existingBadges = this.badgesEarned.get(userId) || [];
+      
+      // Check if badge already earned
+      const alreadyEarned = existingBadges.find(b => b.badgeId === badgeData.badgeId);
+      if (alreadyEarned) {
+        return alreadyEarned;
+      }
+      
+      const newBadge = {
+        ...badgeData,
+        id: this.badgeId++,
+        userId,
+        earnedAt: new Date().toISOString()
+      };
+      existingBadges.push(newBadge);
+      this.badgesEarned.set(userId, existingBadges);
+      return newBadge;
+    } catch (error) {
+      console.error('Error awarding badge:', error);
+      throw error;
+    }
+  }
+
+  async getBadgesEarned(userId: number): Promise<any[]> {
+    try {
+      return this.badgesEarned.get(userId) || [];
+    } catch (error) {
+      console.error('Error getting badges:', error);
+      return [];
+    }
+  }
+
+  async trackLearningInteraction(trajectory: any): Promise<any> {
+    try {
+      const userId = trajectory.userId;
+      const existingTrajectory = this.learningTrajectory.get(userId) || [];
+      const newInteraction = {
+        ...trajectory,
+        id: this.trajectoryId++,
+        recordedAt: new Date().toISOString()
+      };
+      existingTrajectory.push(newInteraction);
+      this.learningTrajectory.set(userId, existingTrajectory);
+      return newInteraction;
+    } catch (error) {
+      console.error('Error tracking learning interaction:', error);
+      throw error;
+    }
+  }
+
+  async getStudentAnalytics(userId: number): Promise<any> {
+    try {
+      const progress = await this.getStudentProgress(userId);
+      const badges = await this.getBadgesEarned(userId);
+      const assessments = await this.getAssessments(userId);
+      const skills = await this.getSkillMastery(userId);
+      const trajectory = this.learningTrajectory.get(userId) || [];
+      
+      // Calculate analytics
+      const totalAssessments = assessments.length;
+      const averageScore = totalAssessments > 0 
+        ? assessments.reduce((sum, a) => sum + (a.percentageScore || 0), 0) / totalAssessments 
+        : 0;
+      
+      const skillsGrouped = skills.reduce((acc: any, skill: any) => {
+        if (!acc[skill.skillCategory]) {
+          acc[skill.skillCategory] = [];
+        }
+        acc[skill.skillCategory].push(skill);
+        return acc;
+      }, {});
+      
+      // Get recent activity patterns
+      const recentTrajectory = trajectory.slice(-100); // last 100 interactions
+      const engagementLevels = recentTrajectory.reduce((acc: any, t: any) => {
+        const level = t.engagementLevel || 'unknown';
+        acc[level] = (acc[level] || 0) + 1;
+        return acc;
+      }, {});
+      
+      return {
+        userId,
+        progress,
+        badges: {
+          total: badges.length,
+          byCategory: badges.reduce((acc: any, b: any) => {
+            acc[b.badgeCategory] = (acc[b.badgeCategory] || 0) + 1;
+            return acc;
+          }, {}),
+          recent: badges.slice(-5)
+        },
+        assessments: {
+          total: totalAssessments,
+          averageScore,
+          byType: assessments.reduce((acc: any, a: any) => {
+            if (!acc[a.assessmentType]) {
+              acc[a.assessmentType] = { count: 0, totalScore: 0 };
+            }
+            acc[a.assessmentType].count++;
+            acc[a.assessmentType].totalScore += a.percentageScore || 0;
+            return acc;
+          }, {})
+        },
+        skills: {
+          total: skills.length,
+          byCategory: skillsGrouped,
+          averageMastery: skills.length > 0 
+            ? skills.reduce((sum, s) => sum + (s.masteryLevel || 0), 0) / skills.length 
+            : 0
+        },
+        engagement: {
+          totalInteractions: trajectory.length,
+          engagementLevels,
+          recentActivity: recentTrajectory.length
+        },
+        lastUpdated: new Date().toISOString()
+      };
+    } catch (error) {
+      console.error('Error getting student analytics:', error);
+      return null;
+    }
   }
 }
 

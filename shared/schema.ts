@@ -605,6 +605,171 @@ export const culturalEngagement = pgTable('cultural_engagement', {
   recordedAt: timestamp('recorded_at').notNull().defaultNow(),
 });
 
+// ===== COMPREHENSIVE PROGRESS TRACKING =====
+
+// Overall student progress with enhanced tracking
+export const studentProgress = pgTable('student_progress', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id').notNull().references(() => users.id),
+  
+  // Overall Progress Metrics
+  totalXp: integer('total_xp').notNull().default(0),
+  currentLevel: integer('current_level').notNull().default(1),
+  overallMastery: decimal('overall_mastery', { precision: 3, scale: 2 }).default('0.0'),
+  
+  // Era Progress
+  erasCompleted: jsonb('eras_completed').default([]),
+  currentEraId: varchar('current_era_id', { length: 50 }).references(() => culturalPeriods.id),
+  eraProgressPercentage: jsonb('era_progress_percentage').default({}), // {mesopotamia: 75, ancient_egypt: 50, ...}
+  
+  // Time Tracking
+  totalTimeSpent: integer('total_time_spent').default(0), // seconds
+  lastActiveAt: timestamp('last_active_at').defaultNow(),
+  streakDays: integer('streak_days').default(0),
+  
+  // Learning Style Indicators
+  preferredLearningStyle: varchar('preferred_learning_style', { length: 50 }),
+  strongestSkillArea: varchar('strongest_skill_area', { length: 100 }),
+  
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+}, (table) => ({
+  userIdx: index('student_progress_user_idx').on(table.userId),
+}));
+
+// Track mastery of specific geometric skills
+export const skillMastery = pgTable('skill_mastery', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id').notNull().references(() => users.id),
+  
+  // Skill Identification
+  skillName: varchar('skill_name', { length: 100 }).notNull(),
+  skillCategory: varchar('skill_category', { length: 50 }).notNull(), // pattern_recognition, spatial_reasoning, etc.
+  spatialComplexityLevel: integer('spatial_complexity_level').notNull().references(() => spatialComplexityLevels.level),
+  
+  // Mastery Tracking
+  masteryLevel: decimal('mastery_level', { precision: 3, scale: 2 }).notNull().default('0.0'), // 0-1 scale
+  practiceAttempts: integer('practice_attempts').default(0),
+  successfulAttempts: integer('successful_attempts').default(0),
+  
+  // Evidence of Mastery
+  demonstrations: jsonb('demonstrations').default([]), // array of work samples
+  lastPracticed: timestamp('last_practiced'),
+  masteredAt: timestamp('mastered_at'),
+  
+  // Rubric Scores (6 dimensions)
+  structuralAccuracy: decimal('structural_accuracy', { precision: 3, scale: 2 }).default('0.0'),
+  representationalFlexibility: decimal('representational_flexibility', { precision: 3, scale: 2 }).default('0.0'),
+  proceduralFluency: decimal('procedural_fluency', { precision: 3, scale: 2 }).default('0.0'),
+  conceptualUnderstanding: decimal('conceptual_understanding', { precision: 3, scale: 2 }).default('0.0'),
+  strategicCompetence: decimal('strategic_competence', { precision: 3, scale: 2 }).default('0.0'),
+  adaptiveReasoning: decimal('adaptive_reasoning', { precision: 3, scale: 2 }).default('0.0'),
+  
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+}, (table) => ({
+  userSkillIdx: index('skill_mastery_user_skill_idx').on(table.userId, table.skillName),
+}));
+
+// Assessment attempts and scores
+export const assessments = pgTable('assessments', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id').notNull().references(() => users.id),
+  lessonId: integer('lesson_id').references(() => lessonComponents.id),
+  
+  // Assessment Details
+  assessmentType: varchar('assessment_type', { length: 50 }).notNull(), // formative, summative, diagnostic, era_synthesis
+  title: varchar('title', { length: 200 }).notNull(),
+  description: text('description'),
+  
+  // Scoring
+  totalScore: decimal('total_score', { precision: 5, scale: 2 }).notNull(),
+  maxScore: decimal('max_score', { precision: 5, scale: 2 }).notNull(),
+  percentageScore: decimal('percentage_score', { precision: 5, scale: 2 }).notNull(),
+  
+  // Rubric Dimensions (6 assessment criteria)
+  rubricScores: jsonb('rubric_scores').notNull().default({}), // {structural_accuracy: 0.8, ...}
+  
+  // Performance Details
+  questionsAnswered: jsonb('questions_answered').default([]),
+  timeSpent: integer('time_spent'), // seconds
+  attempts: integer('attempts').default(1),
+  
+  // Feedback
+  feedback: text('feedback'),
+  strengths: jsonb('strengths').default([]),
+  areasForImprovement: jsonb('areas_for_improvement').default([]),
+  
+  completedAt: timestamp('completed_at').notNull().defaultNow(),
+}, (table) => ({
+  userAssessmentIdx: index('assessments_user_idx').on(table.userId),
+}));
+
+// Enhanced badges with curriculum-specific names
+export const badgesEarned = pgTable('badges_earned', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id').notNull().references(() => users.id),
+  
+  // Badge Identity (using curriculum names)
+  badgeName: varchar('badge_name', { length: 100 }).notNull(), // Boundary Tamer, Symmetry Seer, etc.
+  badgeId: varchar('badge_id', { length: 100 }).notNull(),
+  badgeCategory: varchar('badge_category', { length: 50 }).notNull(), // era, skill, achievement, mastery
+  
+  // Badge Details
+  description: text('description').notNull(),
+  iconUrl: varchar('icon_url', { length: 500 }),
+  rarity: varchar('rarity', { length: 20 }).default('common'), // common, rare, epic, legendary
+  
+  // Unlock Criteria Met
+  criteriaType: varchar('criteria_type', { length: 50 }).notNull(), // skill_mastery, quest_completion, etc.
+  criteriaDetails: jsonb('criteria_details').default({}),
+  
+  // Context
+  eraId: varchar('era_id', { length: 50 }).references(() => culturalPeriods.id),
+  spatialComplexityLevel: integer('spatial_complexity_level').references(() => spatialComplexityLevels.level),
+  
+  earnedAt: timestamp('earned_at').notNull().defaultNow(),
+  displayOrder: integer('display_order').default(0),
+}, (table) => ({
+  userBadgeIdx: index('badges_earned_user_idx').on(table.userId),
+}));
+
+// Detailed learning trajectory tracking
+export const learningTrajectory = pgTable('learning_trajectory', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id').notNull().references(() => users.id),
+  
+  // Interaction Details
+  interactionType: varchar('interaction_type', { length: 50 }).notNull(), // lesson_view, quest_start, artifact_explore, etc.
+  interactionTarget: varchar('interaction_target', { length: 200 }).notNull(), // what was interacted with
+  interactionContext: jsonb('interaction_context').default({}), // additional context data
+  
+  // Learning Context
+  lessonId: integer('lesson_id').references(() => lessonComponents.id),
+  questId: integer('quest_id').references(() => userQuests.id),
+  periodId: varchar('period_id', { length: 50 }).references(() => culturalPeriods.id),
+  spatialComplexityLevel: integer('spatial_complexity_level'),
+  
+  // Performance Data
+  success: boolean('success'),
+  errorsMade: jsonb('errors_made').default([]),
+  hintsUsed: integer('hints_used').default(0),
+  timeOnTask: integer('time_on_task'), // seconds
+  
+  // Learning Analytics
+  engagementLevel: varchar('engagement_level', { length: 20 }), // low, medium, high
+  difficultyPerception: varchar('difficulty_perception', { length: 20 }), // too_easy, appropriate, challenging, too_hard
+  learningGain: decimal('learning_gain', { precision: 3, scale: 2 }), // estimated learning improvement
+  
+  // Session Info
+  sessionId: varchar('session_id', { length: 100 }),
+  deviceType: varchar('device_type', { length: 50 }),
+  
+  recordedAt: timestamp('recorded_at').notNull().defaultNow(),
+}, (table) => ({
+  userTrajIdx: index('learning_trajectory_user_idx').on(table.userId),
+  timeIdx: index('learning_trajectory_time_idx').on(table.recordedAt),
+}));
+
 // ===== RELATIONSHIPS =====
 
 export const usersRelations = relations(users, ({ many, one }) => ({
@@ -625,6 +790,13 @@ export const usersRelations = relations(users, ({ many, one }) => ({
   
   // Timeline Progress
   timelineProgress: one(userTimelineProgress),
+  
+  // Enhanced Progress Tracking
+  studentProgress: one(studentProgress),
+  skillMastery: many(skillMastery),
+  assessments: many(assessments),
+  badgesEarned: many(badgesEarned),
+  learningTrajectory: many(learningTrajectory),
 }));
 
 export const culturalPeriodsRelations = relations(culturalPeriods, ({ many }) => ({
@@ -694,3 +866,8 @@ export type LessonComponent = typeof lessonComponents.$inferSelect;
 export type SpatialComplexityLevel = typeof spatialComplexityLevels.$inferSelect;
 export type SpatialComplexityAchievement = typeof spatialComplexityAchievements.$inferSelect;
 export type UserSpatialComplexityProgress = typeof userSpatialComplexityProgress.$inferSelect;
+export type StudentProgress = typeof studentProgress.$inferSelect;
+export type SkillMastery = typeof skillMastery.$inferSelect;
+export type Assessment = typeof assessments.$inferSelect;
+export type BadgeEarned = typeof badgesEarned.$inferSelect;
+export type LearningTrajectory = typeof learningTrajectory.$inferSelect;

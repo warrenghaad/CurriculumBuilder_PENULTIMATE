@@ -216,6 +216,200 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ===== PROGRESS TRACKING ENDPOINTS =====
+  
+  // Update student progress
+  app.post('/api/progress/update', async (req, res) => {
+    try {
+      const { userId, ...progressData } = req.body;
+      
+      if (!userId) {
+        return res.status(400).json({ error: 'userId is required' });
+      }
+      
+      const updatedProgress = await storage.saveStudentProgress(userId, progressData);
+      res.json(updatedProgress);
+    } catch (error) {
+      console.error('Error updating student progress:', error);
+      res.status(500).json({ error: 'Failed to update progress' });
+    }
+  });
+
+  // Get student progress
+  app.get('/api/progress/:studentId', async (req, res) => {
+    try {
+      const studentId = parseInt(req.params.studentId);
+      
+      if (isNaN(studentId)) {
+        return res.status(400).json({ error: 'Invalid student ID' });
+      }
+      
+      const progress = await storage.getStudentProgress(studentId);
+      res.json(progress);
+    } catch (error) {
+      console.error('Error fetching student progress:', error);
+      res.status(500).json({ error: 'Failed to fetch student progress' });
+    }
+  });
+
+  // Submit assessment
+  app.post('/api/assessment/submit', async (req, res) => {
+    try {
+      const assessmentData = req.body;
+      
+      if (!assessmentData.userId || !assessmentData.assessmentType) {
+        return res.status(400).json({ error: 'userId and assessmentType are required' });
+      }
+      
+      // Calculate percentage score if not provided
+      if (assessmentData.totalScore !== undefined && assessmentData.maxScore !== undefined) {
+        assessmentData.percentageScore = (assessmentData.totalScore / assessmentData.maxScore) * 100;
+      }
+      
+      const assessment = await storage.recordAssessment(assessmentData);
+      
+      // Update student progress XP if score is good
+      if (assessmentData.percentageScore >= 70) {
+        const xpGained = Math.floor(assessmentData.percentageScore);
+        const progress = await storage.getStudentProgress(assessmentData.userId);
+        await storage.saveStudentProgress(assessmentData.userId, {
+          totalXp: progress.totalXp + xpGained,
+          currentLevel: Math.floor((progress.totalXp + xpGained) / 100) + 1
+        });
+      }
+      
+      res.json(assessment);
+    } catch (error) {
+      console.error('Error submitting assessment:', error);
+      res.status(500).json({ error: 'Failed to submit assessment' });
+    }
+  });
+
+  // Get assessments for a student
+  app.get('/api/assessments/:studentId', async (req, res) => {
+    try {
+      const studentId = parseInt(req.params.studentId);
+      const { lessonId, type } = req.query;
+      
+      if (isNaN(studentId)) {
+        return res.status(400).json({ error: 'Invalid student ID' });
+      }
+      
+      const filters: any = {};
+      if (lessonId) filters.lessonId = parseInt(lessonId as string);
+      if (type) filters.type = type as string;
+      
+      const assessments = await storage.getAssessments(studentId, filters);
+      res.json(assessments);
+    } catch (error) {
+      console.error('Error fetching assessments:', error);
+      res.status(500).json({ error: 'Failed to fetch assessments' });
+    }
+  });
+
+  // Get badges earned by student
+  app.get('/api/badges/:studentId', async (req, res) => {
+    try {
+      const studentId = parseInt(req.params.studentId);
+      
+      if (isNaN(studentId)) {
+        return res.status(400).json({ error: 'Invalid student ID' });
+      }
+      
+      const badges = await storage.getBadgesEarned(studentId);
+      res.json(badges);
+    } catch (error) {
+      console.error('Error fetching badges:', error);
+      res.status(500).json({ error: 'Failed to fetch badges' });
+    }
+  });
+
+  // Award badge to student
+  app.post('/api/badges/award', async (req, res) => {
+    try {
+      const { userId, ...badgeData } = req.body;
+      
+      if (!userId || !badgeData.badgeId || !badgeData.badgeName) {
+        return res.status(400).json({ error: 'userId, badgeId, and badgeName are required' });
+      }
+      
+      const badge = await storage.awardBadge(userId, badgeData);
+      res.json(badge);
+    } catch (error) {
+      console.error('Error awarding badge:', error);
+      res.status(500).json({ error: 'Failed to award badge' });
+    }
+  });
+
+  // Get student analytics
+  app.get('/api/analytics/:studentId', async (req, res) => {
+    try {
+      const studentId = parseInt(req.params.studentId);
+      
+      if (isNaN(studentId)) {
+        return res.status(400).json({ error: 'Invalid student ID' });
+      }
+      
+      const analytics = await storage.getStudentAnalytics(studentId);
+      res.json(analytics);
+    } catch (error) {
+      console.error('Error fetching student analytics:', error);
+      res.status(500).json({ error: 'Failed to fetch analytics' });
+    }
+  });
+
+  // Update skill mastery
+  app.post('/api/skills/update', async (req, res) => {
+    try {
+      const { userId, skillName, ...masteryData } = req.body;
+      
+      if (!userId || !skillName) {
+        return res.status(400).json({ error: 'userId and skillName are required' });
+      }
+      
+      const skill = await storage.updateSkillMastery(userId, skillName, masteryData);
+      res.json(skill);
+    } catch (error) {
+      console.error('Error updating skill mastery:', error);
+      res.status(500).json({ error: 'Failed to update skill mastery' });
+    }
+  });
+
+  // Get skill mastery for student
+  app.get('/api/skills/:studentId', async (req, res) => {
+    try {
+      const studentId = parseInt(req.params.studentId);
+      const { skillName } = req.query;
+      
+      if (isNaN(studentId)) {
+        return res.status(400).json({ error: 'Invalid student ID' });
+      }
+      
+      const skills = await storage.getSkillMastery(studentId, skillName as string);
+      res.json(skills);
+    } catch (error) {
+      console.error('Error fetching skill mastery:', error);
+      res.status(500).json({ error: 'Failed to fetch skill mastery' });
+    }
+  });
+
+  // Track learning interaction
+  app.post('/api/trajectory/track', async (req, res) => {
+    try {
+      const trajectoryData = req.body;
+      
+      if (!trajectoryData.userId || !trajectoryData.interactionType) {
+        return res.status(400).json({ error: 'userId and interactionType are required' });
+      }
+      
+      const interaction = await storage.trackLearningInteraction(trajectoryData);
+      res.json(interaction);
+    } catch (error) {
+      console.error('Error tracking interaction:', error);
+      res.status(500).json({ error: 'Failed to track interaction' });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;

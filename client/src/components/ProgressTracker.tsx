@@ -1,13 +1,53 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Badge } from "./ui/badge";
 import { Progress } from "./ui/progress";
 import { useCurriculum } from "../lib/stores/useCurriculum";
-import { Trophy, Target, BookOpen, Star, Calendar, TrendingUp } from "lucide-react";
+import { Trophy, Target, BookOpen, Star, Calendar, TrendingUp, Activity, Award } from "lucide-react";
 import { curriculumData } from "../data/curriculumData";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "../lib/api";
+import { Skeleton } from "./ui/skeleton";
 
 const ProgressTracker: React.FC = () => {
   const { currentGrade, completedActivities, selectedCivilization } = useCurriculum();
+  const [userId] = useState(1); // Mock user ID for now
+  
+  // Fetch student progress from API
+  const { data: studentProgress, isLoading: progressLoading } = useQuery({
+    queryKey: ['studentProgress', userId],
+    queryFn: async () => {
+      const response = await api.get(`/api/progress/${userId}`);
+      return response.data;
+    },
+    refetchInterval: 30000, // Refetch every 30 seconds
+  });
+
+  // Fetch badges earned
+  const { data: badges, isLoading: badgesLoading } = useQuery({
+    queryKey: ['badges', userId],
+    queryFn: async () => {
+      const response = await api.get(`/api/badges/${userId}`);
+      return response.data;
+    },
+  });
+
+  // Track learning interaction
+  useEffect(() => {
+    const trackInteraction = async () => {
+      try {
+        await api.post('/api/trajectory/track', {
+          userId,
+          interactionType: 'progress_view',
+          interactionTarget: 'progress_tracker',
+          interactionContext: { grade: currentGrade },
+        });
+      } catch (error) {
+        console.error('Error tracking interaction:', error);
+      }
+    };
+    trackInteraction();
+  }, [userId, currentGrade]);
   
   const gradeData = curriculumData[currentGrade as keyof typeof curriculumData];
   const totalActivities = gradeData?.activities?.length || 0;
@@ -55,12 +95,38 @@ const ProgressTracker: React.FC = () => {
     { name: "Complete grade level", progress: progressPercentage },
   ];
 
+  if (progressLoading || badgesLoading) {
+    return (
+      <div className="space-y-6">
+        <Skeleton className="h-12 w-full" />
+        <Skeleton className="h-64 w-full" />
+        <Skeleton className="h-48 w-full" />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="text-center">
         <h2 className="text-2xl font-bold text-gray-900 mb-2">Your Learning Progress</h2>
         <p className="text-gray-600">Track your journey through geometric evolution</p>
+        {studentProgress && (
+          <div className="flex items-center justify-center space-x-4 mt-4">
+            <Badge variant="outline" className="text-sm">
+              <Activity className="h-3 w-3 mr-1" />
+              Level {studentProgress.currentLevel || 1}
+            </Badge>
+            <Badge variant="outline" className="text-sm">
+              <Star className="h-3 w-3 mr-1" />
+              {studentProgress.totalXp || 0} XP
+            </Badge>
+            <Badge variant="outline" className="text-sm">
+              <Award className="h-3 w-3 mr-1" />
+              {badges?.length || 0} Badges
+            </Badge>
+          </div>
+        )}
       </div>
 
       {/* Main Progress Card */}
@@ -102,6 +168,36 @@ const ProgressTracker: React.FC = () => {
               <div className="text-xs text-gray-600">Activities Done</div>
             </div>
           </div>
+
+          {/* Era Progress */}
+          {studentProgress?.eraProgressPercentage && Object.keys(studentProgress.eraProgressPercentage).length > 0 && (
+            <div className="pt-4 border-t">
+              <h4 className="text-sm font-medium mb-3">Era Progress</h4>
+              <div className="space-y-2">
+                {Object.entries(studentProgress.eraProgressPercentage).map(([era, progress]: [string, any]) => (
+                  <div key={era} className="flex items-center space-x-3">
+                    <span className="text-xs font-medium w-24 capitalize">
+                      {era.replace('_', ' ')}
+                    </span>
+                    <Progress value={progress || 0} className="h-2 flex-1" />
+                    <span className="text-xs text-gray-500 w-10">{progress || 0}%</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Streak Indicator */}
+          {studentProgress?.streakDays > 0 && (
+            <div className="pt-4 border-t text-center">
+              <div className="flex items-center justify-center space-x-2">
+                <Calendar className="h-5 w-5 text-orange-500" />
+                <span className="text-sm font-medium">
+                  {studentProgress.streakDays} Day Learning Streak! 🔥
+                </span>
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
 
@@ -165,6 +261,35 @@ const ProgressTracker: React.FC = () => {
           )}
         </CardContent>
       </Card>
+
+      {/* Recent Badges */}
+      {badges && badges.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <Award className="h-5 w-5" />
+              <span>Recent Badges</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-wrap gap-2">
+              {badges.slice(0, 5).map((badge: any, index: number) => (
+                <Badge
+                  key={index}
+                  variant={badge.rarity === 'legendary' ? 'default' : 'outline'}
+                  className={`
+                    ${badge.rarity === 'legendary' ? 'bg-purple-500' : ''}
+                    ${badge.rarity === 'epic' ? 'bg-blue-500 text-white' : ''}
+                    ${badge.rarity === 'rare' ? 'bg-green-500 text-white' : ''}
+                  `}
+                >
+                  {badge.badgeName}
+                </Badge>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Next Steps */}
       <Card>
