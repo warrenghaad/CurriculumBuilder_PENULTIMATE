@@ -146,3 +146,66 @@ export async function fetchMyths(filters?: {
   if (!response.ok) throw new Error('Failed to fetch myths');
   return response.json();
 }
+
+// Axios-like API client
+interface ApiResponse<T = any> {
+  data: T;
+  status: number;
+}
+
+function normalizeUrl(url: string): string {
+  // If already absolute URL, use as-is
+  if (url.startsWith('http')) {
+    return url;
+  }
+  
+  // If starts with /api, prefix with origin
+  if (url.startsWith('/api')) {
+    return `http://localhost:5000${url}`;
+  }
+  
+  // Otherwise, prefix with API_BASE
+  return `${API_BASE}${url.startsWith('/') ? url : `/${url}`}`;
+}
+
+async function makeRequest<T = any>(
+  url: string, 
+  options: RequestInit = {}
+): Promise<ApiResponse<T>> {
+  const normalizedUrl = normalizeUrl(url);
+  
+  const response = await fetch(normalizedUrl, {
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+    ...options,
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+  }
+
+  const data = await response.json();
+  return { data, status: response.status };
+}
+
+export const api = {
+  get: <T = any>(url: string): Promise<ApiResponse<T>> => 
+    makeRequest<T>(url, { method: 'GET' }),
+  
+  post: <T = any>(url: string, body?: any): Promise<ApiResponse<T>> => 
+    makeRequest<T>(url, {
+      method: 'POST',
+      body: body ? JSON.stringify(body) : undefined,
+    }),
+  
+  put: <T = any>(url: string, body?: any): Promise<ApiResponse<T>> => 
+    makeRequest<T>(url, {
+      method: 'PUT',
+      body: body ? JSON.stringify(body) : undefined,
+    }),
+  
+  delete: <T = any>(url: string): Promise<ApiResponse<T>> => 
+    makeRequest<T>(url, { method: 'DELETE' }),
+};
