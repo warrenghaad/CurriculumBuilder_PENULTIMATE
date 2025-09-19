@@ -1,0 +1,515 @@
+# Integrated Geometry–Art–Myth RPG Curriculum (K–8)
+(Expanded Edition: Added Byzantine, Medieval Europe, Renaissance, Modern/Contemporary, Biomimicry Deepening)
+
+NOTE: This version appends new fully elaborated Era Modules (9–14) plus added multi-era synthesis pathways and design lab expansions.
+
+(Previous sections 1–8 retained as baseline; numbering continues.)
+
+==================================================
+## 9. BYZANTINE EMPIRE
+A. Snapshot:
+- Range: 330–1453 CE (focus 6th–12th c.). Capital Constantinople as nexus of Roman engineering legacy + emerging Christian liturgical spatial symbolism.
+- Drivers: Preservation and transformation of classical knowledge; theological emphasis on light, transcendence, and hierarchical spiritual cosmology.
+
+B. Belief Systems:
+- Divine Light Theology (e.g., Hagia Sophia dome as heaven vault) drives luminous spatial geometry—windows at dome base create a perceived hovering circle.
+- Icon veneration practices frame flat panel (2D) as a window to sacred dimension → re-contextualizes planar geometry as spiritual portal.
+- Numerological influences (e.g., 12 apostles, 4 evangelists) affect motif counts (panels, arches, lobed forms).
+
+C. Power Structures:
+- Imperial patronage (Justinian) centralizes architectural experimentation.
+- Monastic scriptoria: controlled copying of geometric diagrams (filtering which classical texts persist).
+- Guild-like mosaist workshops manage tesserae color inventories (material math → area coverage planning).
+
+D. Geometric–Mathematical Thinking:
+- Dome-pendentive transition: spherical geometry intersection—curved triangular surfaces bridging square base to circular dome.
+- Polygonal apse segmentation; radial symmetry planning.
+- Use of proportional canons (height:width ratios in major interior spaces) to direct liturgical procession flow.
+
+E. Artistic Geometric Thinking:
+- Gold-ground mosaics: micro square tessera grid enabling directional light scatter (angle-of-incidence aesthetics).
+- Interlace bands derived from late Roman knots gain layered recursive crossings (proto graph-planarity intuition).
+- Cross-in-square church plan: nested orthogonal + centralizing axial geometry.
+
+F. Mechanism of Invention:
+- Structural challenge: raise large central dome over a square → pendentive geometry emerges from necessity to smoothly distribute weight while preserving symbolic circle-over-square theology (heaven over earth interpretation).
+
+G. Representative Artifacts:
+- Hagia Sophia dome section drawing (circle + tangent arches).
+- Mosaic halo: perfect circle alignment over asymmetrical underlying head geometry (visual correction geometry).
+- Pendentive construction diagram (sphere sector intersection curves).
+
+H. Core Student Quests:
+- K–1: “Halo Circles”: Place circular rings over faces ensuring centered alignment—recognize circle symmetry.
+- 2–3: “Four to One”: Arrange four quarter-circles to approximate a dome projection; discuss continuous curve emergence.
+- 4–5: “Square to Dome”: Build physical model (cardstock) of square base + circular ring; identify transitional shape zones.
+- 6–8: “Pendentive Derivation Lite”: Analyze why triangles can’t directly support circular dome—sketch curved triangle (spherical triangle idea) and label support arcs.
+
+I. Mini Proof Path (Gr 6–8):
+Claim: A circular dome on a square base requires curved transitional surfaces to maintain continuous load distribution.
+1. Square corners lack direct radial alignment with circle center.
+2. Straight triangular planes produce discontinuities (point-load spikes).
+3. Pendentive curvature ensures each point on ring projects to load-bearing arc along vertical lines.
+4. Conclude curved surfaces minimize abrupt stress concentration relative to planar wedges (qualitative geometric stress reasoning).
+
+J. Cross-Disciplinary:
+- Optics: Light incidence angles on gold tessera orientation (tilt changes luminous halo effect).
+- Music: Chanted resonance in domed volume (wave reflection geometry).
+- Theology & Symbol: Circle-over-square mapping cosmology.
+
+K. Adaptive Tags:
+curved_transition_concept, radial_symmetry_recognition, load_distribution_reasoning, planar_vs_curved_surface_comparison.
+
+L. RPG Narrative:
+“Keepers of the Luminous Vault” recalibrate the Heaven Ring—students unlock “Light Ray” power-ups by optimizing reflective pattern spreads.
+
+M. Design Studio Extension (Gr 6–8):
+Task: Redesign a micro “chapel pod” with a square plan transitioning to octagonal drum to circle. Provide sequence sketch + ratio list.
+
+N. SEL Layer:
+Group negotiation over material budget of colored tessera pieces—conflict resolution rubric logs turn-taking fairness.
+
+--------------------------------------------------
+## 10. ISLAMIC WORLD (Extended Deepening)
+(Original outline expanded with advanced structural + algorithmic emphasis.)
+
+A. Snapshot:
+- Range: 8th–15th c. (Abbasid through Timurid). Cross-cultural translation + algebraic formalization.
+
+B. Belief Systems:
+- Tawhid (oneness of God) expressed through mathematically coherent infinite pattern extension → visual theology of unity-in-complexity.
+- Avoidance (context-dependent) of representational figuration drives abstraction exploration—symmetry pursuit as devotion.
+
+C. Power Structures:
+- Court ateliers (Topkapi, Alhambra) as innovation labs pairing geometers + artisans.
+- Madrasa networks transmit algebraic pattern construction rules (procedural literacy fosters reproducibility).
+- Merchant patronage spreads portable geometric design objects (tiles, textiles) → horizontal diffusion of pattern repertoire.
+
+D. Geometric–Mathematical Thinking:
+- Constructive algorithms: compass-string generation of star polygons (e.g., decagram from circle partition into 10 arcs → connect every 3rd point).
+- Emergent quasi-periodicity (precursor logic to Penrose-like arrangements in some girih pattern families).
+- Symmetry group classification (implicitly: reflections, rotations—subset of wallpaper groups).
+
+E. Artistic Geometric Thinking:
+- Girih tile sets: limited polygon vocabulary producing high combinatorial variety—introduces idea of rule-based generative system.
+- Muqarnas: 3D spatial cell decomposition along vault thresholds—layered step fractalization.
+- Calligraphic Kufic integration: rectilinear letterforms inserted into geometric grids (text as modular geometry).
+
+F. Mechanism of Invention:
+- Abstract devotion + need for scalable ornamental systems → codify reusable tile grammar; optimization of aesthetic continuity under local adjacency constraints.
+
+G. Representative Artifacts:
+- Topkapi Scroll: layered construction sequence diagrams (geometric meta-notation).
+- Alhambra palace courtyard panel with 8-fold rosette network.
+- Muqarnas cell cluster elevation.
+
+H. Core Student Quests:
+- K–1: “Star Petals”: Arrange diamonds around a center to form a star; count rotational matches.
+- 2–3: “Rotation Detective”: Spin pattern overlay transparency—record smallest rotation returning match.
+- 4–5: “Tile Inventory”: Compose tiling with 2 tile shapes; track frequency ratio; hypothesize coverage formula.
+- 6–8: “Algorithm Write-Up”: Give stepwise rules (compass operations) to construct a 10-point star; classify rotation order (36° increments).
+
+I. Mini Proof Path (Gr 6–8):
+Claim: For an n-point regular star derived by skipping k points, rotational symmetry order = n / gcd(n, k).
+1. Constructively, rotation by step angle \[\theta = 360°/n\].
+2. Star maps to itself when rotated by m steps: m*k ≡ 0 (mod n).
+3. Minimal m = n / gcd(n, k).
+4. Conclude rotational symmetry order formula holds.
+
+J. Cross-Disciplinary:
+- Algebra: Express rotational mapping as modular arithmetic congruence.
+- Linguistics: Grid construction parallels calligraphic stroke framing.
+- Physics: Repeated cell boundaries analogous to wave tiling interference domains.
+
+K. Adaptive Tags:
+rotation_order_deduction, modular_arithmetic_application, construction_sequence_clarity, tiling_ratio_tracking.
+
+L. RPG Narrative:
+“Pattern Scribes” unlock “Infinite Loop” ability letting them preview pattern extension prediction for challenge efficiency.
+
+M. Advanced Extension (Gr 6–8):
+Quasi Pattern Investigation: Provide partial girih patch; students predict continuation; then reveal multiple valid continuations—discussion of local vs. global determinism.
+
+--------------------------------------------------
+## 11. MEDIEVAL EUROPE (Romanesque → Gothic)
+A. Snapshot:
+- Range: 11th–15th c. Transition from thick Romanesque massing to vertically aspirational Gothic skeletal lightness.
+
+B. Belief Systems:
+- Vertical ascent metaphor: reaching toward divine (spires, pointed arches).
+- Light as divine presence (stained glass windows filtering colored sacred narratives).
+- Numerology: Trinity (3), Four Evangelists (4), Seven virtues/sins (7) embedding counts in tracery lobes.
+
+C. Power Structures:
+- Cathedral chapters + guild hierarchies (masons’ marks → authorship & labor tracking encoding geometric literacy).
+- Pilgrimage economy funds large-scale building—cultural capital incentivizes structural innovation.
+
+D. Geometric–Mathematical Thinking:
+- Pointed arch geometry: adjustable rise-to-span ratio increases flexibility vs. perfect semicircle.
+- Rib vault intersection: curve families generate diagonal thrust lines—vector decomposition reasoning.
+- Rose window radial subdivision (circle partition into equal chord arcs).
+
+E. Artistic Geometric Thinking:
+- Tracery evolution: simple plate openings → bar tracery with ogee curves (compound curvature composition).
+- Manuscript illumination marginal geometry (knotwork, initial capitals).
+- Masons’ marks: minimalist line-angle abstractions (symbolic compression of identity).
+
+F. Mechanism of Invention:
+- Structural stress mitigation (reduce lateral thrust) + desire for height → pointed arch + flying buttress synergy (external counter-thrust geometry).
+
+G. Representative Artifacts:
+- Chartres cathedral rose window radial graph.
+- Vault plan showing bay quadripartite rib intersections.
+- Masons’ mark collection sheet (line segment codex).
+
+H. Core Student Quests:
+- K–1: “Arch Sort”: Compare round vs. pointed arch cardboard cutouts—discuss which is ‘taller’ under same width.
+- 2–3: “Petal Build”: Arrange wedges to form a simple rose window; count symmetry axes.
+- 4–5: “Thrust Diagram”: Arrows showing force directions for round vs. pointed arch; choose labels (up, outward).
+- 6–8: “Flying Buttress Analysis”: Sketch simplified side elevation; annotate force redirection path.
+
+I. Mini Proof Path (Gr 6–8):
+Claim: Pointed arches allow variable spans while maintaining target apex height more flexibly than semicircular arches.
+1. Semicircle radius r fixes height = r when span = 2r.
+2. Pointed arch (two arcs with centers below springline) allows independent assignment of rise by adjusting center separation.
+3. Parametric degrees of freedom greater → adaptability to bay width variations.
+4. Conclude design parameter flexibility increased.
+
+J. Cross-Disciplinary:
+- Physics: Force vectors; simple equilibrium modeling.
+- Music: Organ pipe length ratio parallels vertical scaling aesthetics.
+- Literature: Allegory of ascent mirrored architecturally.
+
+K. Adaptive Tags:
+force_vector_annotation, radial_subdivision_accuracy, arch_parameter_comparison, structural_reasoning_chain.
+
+L. RPG Narrative:
+“Vault Artisans” stabilize cathedral resonance; acquire “Counter-Thrust Shield” (reduced penalty for mis-labeled vectors after learning sequence).
+
+M. Engineering Lab (Gr 6–8):
+Build mini foam arches (round vs. pointed). Load with incremental weights; record deformation onset. Interpret geometry–strength correlation.
+
+--------------------------------------------------
+## 12. RENAISSANCE
+A. Snapshot:
+- Range: 14th–16th c. Rebirth of classical proportion + emergence of linear perspective + anatomical measurement resurgence.
+
+B. Belief Systems:
+- Humanism: Centering human observer → projection geometry as epistemic reordering (vision rules world representation).
+- Platonic ideal forms revived; pursuit of harmonic proportion (Vitruvian triad: firmness, utility, delight).
+
+C. Power Structures:
+- Workshop (bottega) apprenticeship transmits perspective method; patron-driven commissions (Medici) finance experimental spatial renderings.
+- Code-shift: Geometric treatises (Piero della Francesca) formalize technique—written authority.
+
+D. Geometric–Mathematical Thinking:
+- Linear perspective: horizon line, vanishing point(s), orthogonal convergence.
+- Proportional scaling along receding axes using similar triangles.
+- Early projective reasoning seeds (desargues-like intuitions in artists’ construction grids).
+
+E. Artistic Geometric Thinking:
+- Anatomical canon overlays (Vitruvian Man) linking circle + square to human body (dual bounding shapes).
+- Chiaroscuro requires volumetric understanding—light angle geometry shading gradients.
+- Central-plan churches: pure shape hybrids (circle/Greek cross).
+
+F. Mechanism of Invention:
+- Representation crisis: Need consistent method for depicting 3D on 2D panel → codification of perspective as transferable algorithm.
+
+G. Representative Artifacts:
+- Brunelleschi’s perspective panel experiment (mirror verification).
+- Alberti’s perspective grid (veil).
+- Vitruvian Man dual bounding geometry.
+
+H. Core Student Quests:
+- K–1: “Closer vs. Farther”: Arrange objects by size to mimic distance (qualitative scaling).
+- 2–3: “Road Lines”: Draw two lines narrowing toward top; identify meeting point idea.
+- 4–5: “Box in Perspective”: Use horizon + single vanishing point to construct rectangular prism; label orthogonals.
+- 6–8: “Similar Triangle Derivation”: Prove depth scaling ratio using side length comparisons: object height / image height = object distance / viewing distance (simplified similar triangle relation).
+
+I. Mini Proof Path (Gr 6–8):
+Claim: Parallel rails appear to converge at a vanishing point due to projection.
+1. Model rails as parallel lines in 3D with direction vector d.
+2. Projection lines from eye E to rail points form similar triangles with increasing distance scaling.
+3. Image plane intersection of rails’ direction approaches single point where parameter t → ∞ maps to finite intersection (perspective mapping).
+4. Conclude apparent convergence is projection artifact.
+
+J. Cross-Disciplinary:
+- Optics: Camera obscura demonstration.
+- Anatomy: Proportion ratio data collection (students measure and compare).
+- Music: Temperament ratio vs. visual proportion harmony.
+
+K. Adaptive Tags:
+similar_triangle_application, projection_reasoning, vanishing_point_identification, proportional_scaling_accuracy.
+
+L. RPG Narrative:
+“Perspective Navigators” unlock “Depth Grid” overlay for complex design missions.
+
+M. Innovation Challenge (Gr 6–8):
+Blend Egyptian frontal grid with Renaissance perspective—design hybrid mural; write explanation of conflicting proportional paradigms.
+
+--------------------------------------------------
+## 13. MODERN / CONTEMPORARY
+A. Snapshot:
+- 19th–21st c. Explosion: Non-Euclidean geometry, topology, computational generative systems, data-driven visualization.
+
+B. Belief Systems:
+- Shift from divine order to scientific abstraction → truth localized in consistency of formal systems (Hilbert’s axioms). Existential questioning (art reframes geometry emotionally—Kandinsky spiritual abstraction).
+- Techno-optimism: Algorithm as creative partner.
+
+C. Power Structures:
+- University research networks standardize formalism; open-source software diffuses advanced geometric tools (democratization vs. proprietary CAD platforms).
+- Corporate design pipelines integrate parametric optimization (efficiency power loops).
+
+D. Geometric–Mathematical Thinking:
+- Non-Euclidean surfaces: curvature concepts (spherical vs. hyperbolic).
+- Topology: Properties invariant under continuous deformation (Euler characteristic exploration).
+- Fractals: Iterative function systems; recursive scaling; Hausdorff dimension intuition.
+- Algorithmic design: Rule-based generation (L-systems, subdivision surfaces).
+
+E. Artistic Geometric Thinking:
+- Minimalist abstraction: reduction to geometric primitives (suprematism).
+- Parametric façades: adaptive aperture geometry responding to environmental data.
+- Data art: geometric encoding of statistical patterns (Voronoi, Delaunay meshes).
+
+F. Mechanism of Invention:
+- Limits of Euclidean parallel postulate investigations produce alternative consistent systems.
+- Computing power transforms feasibility of high-complexity form exploration.
+
+G. Representative Artifacts:
+- Hyperbolic crochet models (tactile negative curvature).
+- Menger sponge iteration models.
+- Generative code snippet (rule-based branching structure diagram).
+
+H. Core Student Quests:
+- K–1: “Stretchy Shape”: Deform clay loop—recognize still one hole (topology seed).
+- 2–3: “Pattern Grow”: Repeat branching rule (draw trunk then two smaller branches).
+- 4–5: “Fractal Perimeter”: Generate 2 steps of Koch curve; count segment increase (from 1 → 4 → 16; length scaling factor).
+- 6–8: “Euler Characteristic Exploration”: For simple polyhedra compute \[V - E + F\]; observe invariant value 2 for convex polyhedra.
+
+I. Mini Proof Path (Gr 6–8):
+Claim: Step n of Koch curve has length \[ (4/3)^n \] if initial unit length = 1.
+1. Each segment replaced by 4 segments each 1/3 length of original.
+2. After n steps: number of segments \[N_n = 4^n\]; each segment length \[ (1/3)^n \].
+3. Total length \[L_n = N_n * (1/3)^n = 4^n / 3^n = (4/3)^n\].
+4. Conclude exponential growth.
+
+J. Cross-Disciplinary:
+- Biology: Branching lungs vs. fractal efficiency.
+- CS: Simple recursion pseudocode for fractal generation.
+- Environmental Design: Parametric shading reduces energy loads (solar angle geometry).
+
+K. Adaptive Tags:
+recursive_rule_comprehension, curvature_model_recognition, euler_characteristic_calculation, exponential_growth_explanation.
+
+L. RPG Narrative:
+“Form Coders” wield “Recursion Glyph” to generate advanced pattern familiars assisting in complex transformations.
+
+M. Advanced Extension (Gr 6–8):
+Topology Inquiry: Compare cube and sphere (both Euler characteristic 2) vs. torus (0). Students brainstorm deformation narrative—why adding a hole changes invariant.
+
+--------------------------------------------------
+## 14. BIOMIMICRY (Expanded Capstone Era)
+A. Belief Systems:
+- Ecological stewardship worldview reframes geometry as sustainability tool (pattern = resource logic).
+- Systems thinking: Interdependence narrative fosters cycle-based design metaphors.
+
+B. Power Structures:
+- Interdisciplinary consortia (bio + design + computation). Open datasets (genome, morphological scans) accelerate geometric pattern extraction.
+- Maker spaces democratize fabrication—distributed innovation potential.
+
+C. Geometric–Mathematical Thinking:
+- Voronoi diagrams model efficient partition of space (cell packing, bone cross-sections).
+- Minimal surfaces (soap film analogs) → material reduction optimization.
+- Phyllotaxis spiral: Divergence angle approximates \[137.5°\] (related to golden ratio minimizing overlap).
+- Network optimization: Steiner tree approximations (leaf venation redundancy vs. efficiency).
+
+D. Artistic Geometric Thinking:
+- Bio-inspired façade lattices (perforation gradients).
+- 3D printed gyroid infills (triply periodic minimal surfaces) used in lightweight strong structures.
+- Visual translation of growth algorithms into kinetic sculpture.
+
+E. Mechanism of Invention:
+- Evolutionary analog heuristics: emulate performance outcomes (strength-to-weight) via geometric abstraction; computational search validates.
+
+F. Representative Artifacts:
+- Gyroid lattice cell diagram (implicit surface slices).
+- Honeycomb hex grid (area efficiency).
+- Leaf venation branching angle map.
+
+G. Core Student Quests:
+- K–1: “Honeycomb Fit”: Fill plane with hex cutouts—no gaps observation.
+- 2–3: “Seed Spiral Count”: Count clockwise vs. counterclockwise spirals on sunflower image; compare counts (adjacent Fibonacci numbers).
+- 4–5: “Voronoi Garden”: Generate cells from seed dots; measure largest vs. smallest region—discuss proximity rule.
+- 6–8: “Surface Efficiency”: Compare cube vs. sphere surface area for fixed volume (qualitative: sphere minimizes area).
+
+H. Mini Proof Path (Gr 6–8):
+Informal Explanation: Fibonacci spirals approximate optimal packing.
+1. Divergence angle near \[ \phi \] related fraction prevents alignment stacking.
+2. Minimizes overlap by maximizing angular distribution uniformity.
+3. Successive fraction approximants (e.g., 21/34) yield opposite spiral counts.
+4. Conclude near golden angle supports dense packing.
+
+I. Cross-Disciplinary:
+- Ecology: Resource transport redundancy vs. cost (leaf veins).
+- Engineering: Lightweight scaffold design using gyroid reduces material while preserving stiffness.
+- Ethics/SEL: Design for regeneration scenario reflection.
+
+J. Adaptive Tags:
+natural_pattern_extraction, packing_density_reasoning, branching_rule_description, optimization_tradeoff_argument.
+
+K. RPG Narrative:
+“Eco Synthesists” earn “Regeneration Loop” to retroactively optimize earlier era designs (time-travel revision quest).
+
+L. Innovation Lab (Gr 6–8):
+Challenge: Redesign a Roman coffered ceiling using Voronoi weight distribution logic—compare material usage estimate.
+
+M. Capstone Synthesis Sequence:
+1. Select one historical structural geometry (e.g., Gothic rib vault).
+2. Extract core rule (intersecting arches).
+3. Map to biomimicry analog (leaf primary + secondary veins).
+4. Propose hybrid design (lightweight vaulted canopy with branching supports).
+5. Justification chain linking belief (aspiration/ecology), power (resource access), math (load path optimization), art (pattern experience).
+
+--------------------------------------------------
+## MULTI-ERA META-SEQUENCES (ADDED)
+1. Light as Geometry: Prehistoric torch flicker layering → Byzantine luminous dome → Gothic stained glass spectral mapping → Modern optical simulations → Biomimicry bioluminescent facade patterns. Students trace transformation of illumination geometry from ritual to algorithmic control.
+
+2. Boundary → Network Progression:
+- Mesopotamian field boundary → Egyptian axial tomb grid → Roman road network → Medieval trade pilgrimage routes (cathedral placement geometry) → Modern transport graphs → Leaf venation network optimization (biomimicry).
+Task (Gr 6–8): Abstract each as graph model; classify edge uniformity vs. hierarchy.
+
+3. Circle Archetype Role Polymorphism (Role Polymorphism Principle):
+- Sacred solar disc (Egypt) → Heavenly dome (Byzantine) → Rose window radial theology (Gothic) → Perspective vanishing horizon (Renaissance circles as constraining cones) → Topological loops (Modern) → Growth curvature centers (Biomimicry).
+Reflection: How invariants (constant curvature) enable different symbolic mappings.
+
+--------------------------------------------------
+## ADVANCED PROOF BRIDGES (Gr 6–8 HONORS PATH)
+A. Similarity Transfer: Egyptian grid → Renaissance perspective
+1. Grid scaling ratio k preserves body part proportion.
+2. Perspective depth scaling also uses similar triangle ratio.
+3. Students prove area scaling relation \[A' = k^2 A\] applies in both contexts albeit with different interpretive frames (symbolic vs. perceptual realism).
+
+B. Euler Characteristic Context Bridge:
+1. Gothic rose window planar graph: compute \[V - E + F = 1\] (outer face inclusion → bridging to 2 if extended).
+2. Compare to polyhedron face network nets.
+3. Justify invariance under edge subdivision.
+
+C. Transformation Non-Commutativity:
+1. Islamic pattern: rotation then reflection vs. reflection then rotation produce distinct placements.
+2. Provide coordinate example: rotation \[R_{90°}\] then reflection across y-axis vs. reverse; show \[(x,y) → (-y,x) → (y,x)\] vs. \[(x,y) → (-x,y) → (-y,-x)\].
+3. Conclude group operation order importance.
+
+--------------------------------------------------
+## EXPANDED TEACHER INSIGHT MODULES (NEW)
+A. Misconception Radar Examples:
+- Perspective: Students treat all parallel sets with distinct vanishing points—intervene with horizon alignment exercise.
+- Symmetry Count Overstatement: Counting decorative color repetition as new symmetry—clarify transformation criterion.
+- Fractal Stage Confusion: Misidentifying iteration index—use side segment count log.
+
+B. Intervention Recipes:
+1. “Rotation vs. Reflection Confusion” → Provide manipulative tracing overlays; highlight orientation arrows.
+2. “Scaling Ratio Inversion” → Use double number line (original size vs. scaled); shading comparatives.
+
+C. Enrichment Launchers:
+- “Find a pattern with no finite translational unit” (introduce quasi concept).
+- “Design a motif whose local rule suggests wrong global assumption” (illusion patterns).
+
+--------------------------------------------------
+## DATA-DRIVEN ADAPTIVE LOOPS (AUGMENTED)
+New Skill Nodes:
+- curvature_intuition_seed
+- projection_depth_stability
+- network_hierarchy_discernment
+- quasi_repetition_detection
+- bio_pattern_rule_extraction
+- operation_non_commutativity_awareness
+
+Adaptive Micro-Task Example (Triggered by rotation_order_deduction error):
+“Here are two stars: one repeats every 72°, another every 40°. Find the smallest identical rotation for each. Explain why one uses 360°/5 and the other 360°/9 requiring reduction.” (Targets gcd reasoning bridging.)
+
+--------------------------------------------------
+## APPENDIX F: ERA–SKILL MATRIX (ADDITIVE HIGHLIGHTS)
+Skill: Radial Symmetry
+- Byzantine: Halo + dome base (qualitative)
+- Islamic: Star polygon order formalization
+- Gothic: Rose window lobing enumeration
+- Renaissance: Vanishing point single-axis radial convergence
+- Modern: Polar graphing (r, θ) introduction
+- Biomimicry: Phyllotaxis radial divergence optimization
+
+Skill: Load Path Visualization
+- Mesopotamian: Rectangular field (static boundary)
+- Egyptian: Pyramid slope (gravity vector)
+- Gothic: Rib arches + buttress arrows
+- Modern: Truss abstraction
+- Biomimicry: Bone trabeculae stress adaptation
+
+--------------------------------------------------
+## APPENDIX G: EXTENDED GLOSSARY (NEW TERMS)
+- Pendentive: Curved triangular surface transitioning square to dome base.
+- Muqarnas: Tiered cellular 3D ornament smoothing structural transitions.
+- Flying Buttress: External semi-arch transferring lateral vault thrust downward.
+- Vanishing Point: Projection image locus where parallel lines in 3D converge under perspective.
+- Non-Euclidean Geometry: Consistent geometric system altering parallel postulate.
+- Euler Characteristic: \[V - E + F\] topological invariant for polyhedra and planar graphs (with adjustments).
+- Quasi-Periodic Pattern: Locally orderly pattern without finite translational unit.
+- Gyroid: Triply periodic minimal surface with no planar symmetry.
+- Phyllotaxis: Spiral arrangement pattern in plants optimizing packing.
+
+--------------------------------------------------
+## APPENDIX H: HIGH-LEVERAGE STUDENT PROJECTS
+Project 1: “Time-Warped Dome”
+- Pick three dome archetypes (Byzantine, Gothic rib crossing, Modern tensile).
+- Model each with cardboard/mesh.
+- Analyze curvature type (spherical segment, intersecting arches, minimal surface approximation).
+- Deliver comparison panel: geometry, belief-symbol mapping, material efficiency.
+
+Project 2: “Proof as Cultural Technology”
+- Collect three proofs (Gou-Gu dissection, Euclid similarity Pythagoras, Koch curve length growth).
+- For each: Why was this kind of certainty or pattern compression culturally valuable?
+
+Project 3: “Algorithmic Heritage Poster”
+- Start with Islamic star algorithm.
+- Mutate with Renaissance perspective distortion.
+- Hybridize with biomimicry Voronoi mask.
+- Label transformation steps and invariants preserved.
+
+--------------------------------------------------
+## APPENDIX I: STUDENT JUSTIFICATION EXAMPLES (ADVANCED)
+Example (Transformation Non-Commutativity):
+Statement: Reflect then rotate ≠ rotate then reflect for motif M.
+Chain:
+1. Define M point P(2,1).
+2. Reflection across y-axis → P'(-2,1).
+3. Rotate 90° CCW → P''(-1,-2).
+4. Alternate order: Rotate first: P_r(-1,2).
+5. Reflect: P_r' (1,2).
+6. Since P'' ≠ P_r', operations non-commutative.
+7. Cultural Link: Sequence sensitivity explains certain Islamic pattern motif adjacency constraints (orientation alignment).
+
+--------------------------------------------------
+## APPENDIX J: SCALABLE IMPLEMENTATION NOTES
+Batch Task Authoring Priority:
+1. Core transformation chain (Gr 6–8) with cultural overlays.
+2. Early symmetry perception (K–2) linking narrative frames—mythic artifact guardians.
+3. Mid-level area decomposition → tie to engineering (Roman coffer weight).
+4. Perspective + similarity bridging tasks (Renaissance cluster).
+5. Biomimicry optimization comparative tasks (resource framing).
+
+Telemetry Weighting:
+- Early bands: accuracy 60%, perseverance 25%, time 15%.
+- Upper bands: accuracy 50%, justification depth 30%, innovation 20%.
+
+Fairness & Inclusion Checks:
+- Offer multiple motif traditions per era to avoid monoculture narrative dominance.
+- Provide accessible alt text for all diagrams; haptic overlays for key shape edges (offline kit).
+
+--------------------------------------------------
+## NEXT STEP OPTIONS
+If further expansion desired:
+1. Provide full diagram specification pack (SVG geometry instructions).
+2. Generate per-grade pacing calendar (36-week arcs).
+3. Author 25 exemplar adaptive hint scripts.
+4. Build cross-era “Shape Biography” of the circle, triangle, spiral, grid, vault.
+
+(END OF EXPANDED SECTIONS)
