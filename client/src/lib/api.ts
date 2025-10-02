@@ -154,18 +154,13 @@ interface ApiResponse<T = any> {
 }
 
 function normalizeUrl(url: string): string {
-  // If already absolute URL, use as-is
-  if (url.startsWith('http')) {
+  // If already absolute URL or starts with /, use as-is
+  if (url.startsWith('http') || url.startsWith('/')) {
     return url;
   }
   
-  // If starts with /api, prefix with origin
-  if (url.startsWith('/api')) {
-    return `http://localhost:5000${url}`;
-  }
-  
   // Otherwise, prefix with API_BASE
-  return `${API_BASE}${url.startsWith('/') ? url : `/${url}`}`;
+  return `${API_BASE}/${url}`;
 }
 
 async function makeRequest<T = any>(
